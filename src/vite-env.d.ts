@@ -30,6 +30,12 @@ interface Window {
     sortSorted?: number;
     sortLive?: number;
     sortKind?: string | null;
+    feedNx?: number;
+    feedNy?: number;
+    feedFed?: number;
+    feedMisses?: number;
+    feedMouth?: number;
+    feedReady?: number;
     seed?: number | null;
   };
 }
