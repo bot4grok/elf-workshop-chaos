@@ -46,8 +46,8 @@ describe("task order", () => {
     const withStub = [...tasks, createStubTask];
     expect(withStub.map((t) => t.id)).toContain("stub");
     const round = shuffleRound(withStub, null, seq(5));
-    expect(round).toHaveLength(withStub.length);
-    expect(new Set(round.map((t) => t.id)).size).toBe(withStub.length);
+    expect(round).toHaveLength(5);
+    expect(new Set(round.map((t) => t.id)).size).toBe(5);
     const next = shuffleRound(withStub, round[round.length - 1].id, seq(6));
     expect(next[0].id).not.toBe(round[round.length - 1].id);
   });

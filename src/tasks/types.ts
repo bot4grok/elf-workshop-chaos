@@ -16,6 +16,11 @@ export type PlayProbe = {
   santaX: number;
   chimneyX: number;
   chimneyOpen: number;
+  popNx: number;
+  popNy: number;
+  popPopped: number;
+  popHits: number;
+  popLive: number;
   seed: number | null;
 };
 
