@@ -7,9 +7,11 @@ import {
   CylinderGeometry,
   Euler,
   Group,
+  InstancedMesh,
   Matrix4,
   Mesh,
   MeshLambertMaterial,
+  Object3D,
   PerspectiveCamera,
   Quaternion,
   SphereGeometry,
@@ -21,6 +23,8 @@ import type { TaskFactory } from "../types";
 import {
   SORT_END_Y,
   SORT_HEX,
+  SORT_NEEDED_MAX,
+  SORT_SEND_MS,
   SORT_START_Y,
   sortFailReason,
   sortFellOff,
@@ -35,10 +39,15 @@ import {
 } from "./rules";
 
 const STAGE_Z = 4.35;
-const CHUTE_Z0 = STAGE_Z - 0.85;
-const CHUTE_Z1 = STAGE_Z + 0.22;
-const SACK_Y = 0.42;
-const FLY_MS = 0.32;
+const CHUTE_TILT = 0.62;
+const CHUTE_LEN = 2.35;
+const CHUTE_THICK = 0.08;
+const CHUTE_CY = 1.55;
+const CHUTE_CZ = -0.28;
+const PRESENT_LIFT = 0.22;
+const BIN_X = 0.95;
+const BIN_Y = 0.38;
+const BIN_Z = STAGE_Z + 0.98;
 const BURST_MS = 0.7;
 const WOOD = 0x6a4328;
 const WOOD_DARK = 0x3a2418;
@@ -49,14 +58,11 @@ const ELF_GREEN = 0x1f6b3a;
 const SKIN = 0xf3d7ae;
 const HAT = 0xb13228;
 const CREAM = 0xfff6e8;
-
-function chuteZ(y: number): number {
-  const t = (SORT_START_Y - y) / (SORT_START_Y - SORT_END_Y);
-  return CHUTE_Z0 + Math.min(1, Math.max(0, t)) * (CHUTE_Z1 - CHUTE_Z0);
-}
+const CHUTE_SIN = Math.sin(CHUTE_TILT);
+const CHUTE_COS = Math.cos(CHUTE_TILT);
 
 type Bucket = BufferGeometry[];
-type Mode = "slide" | "fly";
+type Mode = "slide" | "send";
 
 type Slot = {
   live: boolean;
@@ -66,11 +72,36 @@ type Slot = {
   x: number;
   speed: number;
   mode: Mode;
-  flyT: number;
-  flyX: number;
+  sendT: number;
+  fromX: number;
+  fromY: number;
+  side: 1 | -1;
   group: Group;
   coal: Mesh;
 };
+
+function chuteSurface(u: number): { y: number; z: number } {
+  const s = u * 2 - 1;
+  const lz = s * (CHUTE_LEN / 2);
+  const ly = CHUTE_THICK / 2;
+  return {
+    y: CHUTE_CY + ly * CHUTE_COS - lz * CHUTE_SIN,
+    z: STAGE_Z + CHUTE_CZ + ly * CHUTE_SIN + lz * CHUTE_COS,
+  };
+}
+
+function chuteU(y: number): number {
+  return (SORT_START_Y - y) / (SORT_START_Y - SORT_END_Y);
+}
+
+function onChute(y: number, x: number): { x: number; y: number; z: number } {
+  const surf = chuteSurface(chuteU(y));
+  return {
+    x,
+    y: surf.y + PRESENT_LIFT * CHUTE_COS,
+    z: surf.z + PRESENT_LIFT * CHUTE_SIN,
+  };
+}
 
 function bake(
   bucket: Bucket,
@@ -150,22 +181,24 @@ function meshOf(bucket: Bucket): Mesh {
 
 function makeChute(): Mesh {
   const bucket: Bucket = [];
-  bake(bucket, new BoxGeometry(0.92, 0.08, 2.35), 0, 1.55, -0.28, WOOD, 0.62, 0, 0);
-  bake(bucket, new BoxGeometry(0.08, 0.16, 2.28), -0.46, 1.58, -0.28, WOOD_DARK, 0.62, 0, 0);
-  bake(bucket, new BoxGeometry(0.08, 0.16, 2.28), 0.46, 1.58, -0.28, WOOD_DARK, 0.62, 0, 0);
+  bake(bucket, new BoxGeometry(0.92, CHUTE_THICK, CHUTE_LEN), 0, CHUTE_CY, CHUTE_CZ, WOOD, CHUTE_TILT, 0, 0);
+  bake(bucket, new BoxGeometry(0.08, 0.16, 2.28), -0.46, CHUTE_CY + 0.03, CHUTE_CZ, WOOD_DARK, CHUTE_TILT, 0, 0);
+  bake(bucket, new BoxGeometry(0.08, 0.16, 2.28), 0.46, CHUTE_CY + 0.03, CHUTE_CZ, WOOD_DARK, CHUTE_TILT, 0, 0);
   const mesh = meshOf(bucket);
   mesh.position.set(0, 0, STAGE_Z);
   return mesh;
 }
 
-function makeSacks(): Mesh {
+function makeBins(): Mesh {
   const bucket: Bucket = [];
-  bake(bucket, new CylinderGeometry(0.32, 0.38, 0.55, 8), -1.15, 0, 0, SACK_NICE);
-  bake(bucket, new SphereGeometry(0.12, 6, 5), -1.15, 0.32, 0.1, 0xd4a017);
-  bake(bucket, new CylinderGeometry(0.32, 0.38, 0.55, 8), 1.15, 0, 0, SACK_NAUGHTY);
-  bake(bucket, new SphereGeometry(0.1, 5, 4), 1.15, 0.3, 0.08, COAL);
+  bake(bucket, new BoxGeometry(0.7, 0.12, 0.55), -BIN_X, 0.06, 0, WOOD_DARK);
+  bake(bucket, new CylinderGeometry(0.28, 0.34, 0.42, 8), -BIN_X, 0.22, -0.04, SACK_NICE);
+  bake(bucket, new SphereGeometry(0.1, 6, 5), -BIN_X, 0.46, 0.06, 0xd4a017);
+  bake(bucket, new BoxGeometry(0.7, 0.12, 0.55), BIN_X, 0.06, 0, WOOD_DARK);
+  bake(bucket, new CylinderGeometry(0.28, 0.34, 0.42, 8), BIN_X, 0.22, -0.04, SACK_NAUGHTY);
+  bake(bucket, new SphereGeometry(0.09, 5, 4), BIN_X, 0.44, 0.05, COAL);
   const mesh = meshOf(bucket);
-  mesh.position.set(0, SACK_Y, STAGE_Z);
+  mesh.position.set(0, BIN_Y, BIN_Z);
   return mesh;
 }
 
@@ -208,7 +241,6 @@ function makePresent(color: SortColor): { group: Group; coal: Mesh; body: Mesh }
   const group = new Group();
   group.add(body, coal);
   group.visible = false;
-  group.position.z = STAGE_Z + 0.12;
   return { group, coal, body };
 }
 
@@ -226,14 +258,21 @@ function frame(camera: Camera, aspect: number) {
 }
 
 const projected = new Vector3();
+const dummy = new Object3D();
+const pileColor = new Color();
 
 export const createPresentSort: TaskFactory = (ctx) => {
   const group = new Group();
   const chute = makeChute();
-  const sacks = makeSacks();
+  const bins = makeBins();
   const elf = makeElf();
   const burst = makeBurst();
-  group.add(chute, sacks, elf, burst);
+  const pileGeo = new BoxGeometry(0.42, 0.3, 0.36);
+  const pileMat = new MeshLambertMaterial({ color: 0xffffff });
+  const pile = new InstancedMesh(pileGeo, pileMat, SORT_NEEDED_MAX);
+  pile.frustumCulled = false;
+  pile.count = 0;
+  group.add(chute, bins, elf, burst, pile);
 
   const pool: Slot[] = (["red", "green", "gold"] as SortColor[]).map((color) => {
     const made = makePresent(color);
@@ -246,8 +285,10 @@ export const createPresentSort: TaskFactory = (ctx) => {
       x: 0,
       speed: 0,
       mode: "slide" as Mode,
-      flyT: 0,
-      flyX: 0,
+      sendT: 0,
+      fromX: 0,
+      fromY: SORT_START_Y,
+      side: -1 as const,
       group: made.group,
       coal: made.coal,
     };
@@ -256,6 +297,7 @@ export const createPresentSort: TaskFactory = (ctx) => {
   let spawnWait = 0;
   let spawnIndex = 0;
   let sorted = 0;
+  let piled = 0;
   let needed = sortNeeded(1);
   let gap = sortGap(1);
   let plan: SortKind[] = [];
@@ -274,6 +316,12 @@ export const createPresentSort: TaskFactory = (ctx) => {
     return best;
   }
 
+  function paintSlot(slot: Slot, tilt = CHUTE_TILT) {
+    const p = onChute(slot.y, slot.x);
+    slot.group.position.set(p.x, p.y, p.z);
+    slot.group.rotation.x = tilt;
+  }
+
   function probe() {
     ctx.probe.sortSorted = sorted;
     const front = frontSlot();
@@ -284,7 +332,8 @@ export const createPresentSort: TaskFactory = (ctx) => {
       ctx.probe.sortNy = 0;
       return;
     }
-    projected.set(front.x, front.y, chuteZ(front.y)).project(ctx.camera as PerspectiveCamera);
+    const p = onChute(front.y, front.x);
+    projected.set(p.x, p.y, p.z).project(ctx.camera as PerspectiveCamera);
     ctx.probe.sortLive = 1;
     ctx.probe.sortKind = front.kind;
     ctx.probe.sortNx = projected.x;
@@ -302,7 +351,8 @@ export const createPresentSort: TaskFactory = (ctx) => {
   function beginBurst() {
     bursting = true;
     burstT = 0;
-    sacks.visible = false;
+    bins.visible = false;
+    pile.visible = false;
     burst.visible = true;
     for (const slot of pool) {
       if (!slot.live) continue;
@@ -317,6 +367,29 @@ export const createPresentSort: TaskFactory = (ctx) => {
     slot.group.visible = false;
   }
 
+  function land(slot: Slot) {
+    const n = piled;
+    dummy.position.set(
+      slot.side * BIN_X + ((n % 2) * 2 - 1) * 0.12,
+      BIN_Y + 0.58 + (n % 3) * 0.18,
+      BIN_Z + 0.14 + (n % 2) * 0.1,
+    );
+    dummy.rotation.set(0.18 * n, 0.55 * n, 0.1 * n);
+    dummy.scale.setScalar(1);
+    dummy.updateMatrix();
+    pile.setMatrixAt(n, dummy.matrix);
+    pileColor.setHex(SORT_HEX[slot.color]);
+    pile.setColorAt(n, pileColor);
+    piled += 1;
+    pile.count = piled;
+    pile.instanceMatrix.needsUpdate = true;
+    if (pile.instanceColor) pile.instanceColor.needsUpdate = true;
+    hide(slot);
+    sorted += 1;
+    ctx.probe.sortSorted = sorted;
+    if (sorted >= needed) finish(true);
+  }
+
   function spawn() {
     if (bursting || reported || spawnIndex >= needed) return;
     const free = pool.filter((s) => !s.live);
@@ -329,16 +402,12 @@ export const createPresentSort: TaskFactory = (ctx) => {
     slot.x = 0;
     slot.speed = next.speed;
     slot.mode = "slide";
-    slot.flyT = 0;
+    slot.sendT = 0;
     slot.coal.visible = next.kind === "naughty";
     slot.group.visible = true;
-    slot.group.position.set(0, slot.y, chuteZ(slot.y));
+    paintSlot(slot);
     spawnIndex += 1;
     spawnWait = gap * (0.92 + ctx.rng.float(0, 0.16));
-  }
-
-  function paintSlot(slot: Slot) {
-    slot.group.position.set(slot.x, slot.y, chuteZ(slot.y));
   }
 
   function applySwipe(direction: "left" | "right" | "up" | "down" | undefined) {
@@ -352,9 +421,36 @@ export const createPresentSort: TaskFactory = (ctx) => {
       return;
     }
     ctx.playSfx("drop");
-    slot.mode = "fly";
-    slot.flyT = 0;
-    slot.flyX = slot.kind === "nice" ? -1.15 : 1.15;
+    slot.mode = "send";
+    slot.sendT = 0;
+    slot.fromX = slot.x;
+    slot.fromY = slot.y;
+    slot.side = slot.kind === "nice" ? -1 : 1;
+  }
+
+  function tickSend(slot: Slot, dt: number) {
+    slot.sendT += dt;
+    const t = Math.min(1, slot.sendT / SORT_SEND_MS);
+    if (t < 0.68) {
+      const u = t / 0.68;
+      slot.x = slot.fromX + (slot.side * 0.34 - slot.fromX) * u;
+      slot.y = slot.fromY + (SORT_END_Y - slot.fromY) * u;
+      paintSlot(slot, CHUTE_TILT);
+      return;
+    }
+    const u = (t - 0.68) / 0.32;
+    const start = onChute(SORT_END_Y, slot.side * 0.34);
+    const destX = slot.side * BIN_X;
+    const destY = BIN_Y + 0.34;
+    const destZ = BIN_Z + 0.06;
+    const hop = Math.sin(u * Math.PI) * 0.18;
+    slot.group.position.set(
+      start.x + (destX - start.x) * u,
+      start.y + (destY - start.y) * u + hop,
+      start.z + (destZ - start.z) * u,
+    );
+    slot.group.rotation.x = CHUTE_TILT * (1 - u);
+    if (t >= 1) land(slot);
   }
 
   return {
@@ -370,9 +466,12 @@ export const createPresentSort: TaskFactory = (ctx) => {
       plan = sortPlan(needed, ctx.rng);
       spawnIndex = 0;
       sorted = 0;
+      piled = 0;
+      pile.count = 0;
       spawnWait = 0.3;
       failKind = "fell";
-      sacks.visible = true;
+      bins.visible = true;
+      pile.visible = true;
       burst.visible = false;
       for (const slot of pool) hide(slot);
       ctx.probe.taskId = createPresentSort.id;
@@ -395,18 +494,8 @@ export const createPresentSort: TaskFactory = (ctx) => {
       if (spawnWait <= 0) spawn();
       for (const slot of pool) {
         if (!slot.live) continue;
-        if (slot.mode === "fly") {
-          slot.flyT += dt;
-          const t = Math.min(1, slot.flyT / FLY_MS);
-          slot.x = slot.x * (1 - t) + slot.flyX * t;
-          slot.y = slot.y * (1 - t) + SACK_Y * t;
-          paintSlot(slot);
-          if (t >= 1) {
-            hide(slot);
-            sorted += 1;
-            ctx.probe.sortSorted = sorted;
-            if (sorted >= needed) finish(true);
-          }
+        if (slot.mode === "send") {
+          tickSend(slot, dt);
           continue;
         }
         slot.y -= slot.speed * dt;
@@ -430,10 +519,12 @@ export const createPresentSort: TaskFactory = (ctx) => {
     },
     dispose() {
       ctx.scene.remove(group);
-      for (const mesh of [chute, sacks, elf, burst]) {
+      for (const mesh of [chute, bins, elf, burst]) {
         mesh.geometry.dispose();
         (mesh.material as MeshLambertMaterial).dispose();
       }
+      pileGeo.dispose();
+      pileMat.dispose();
       for (const slot of pool) {
         const body = slot.group.children[0] as Mesh;
         body.geometry.dispose();

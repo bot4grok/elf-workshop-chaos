@@ -5,6 +5,7 @@ import { createPresentSort } from "../../src/tasks/present-sort";
 import {
   SORT_NEEDED,
   SORT_NEEDED_MAX,
+  SORT_SEND_MS,
   sortFailReason,
   sortFellOff,
   sortGap,
@@ -189,6 +190,44 @@ describe("present sort task", () => {
     expect(ctx.result).toBe("Sorted!");
     expect(ctx.reason).toBe("You sorted all 5 presents.");
     expect(ctx.probe.sortSorted).toBe(5);
+    task.dispose();
+  });
+
+  it("keeps the present on the chute after a swipe until it lands in the bin", () => {
+    const ctx = mockCtx(11);
+    const task = createPresentSort(ctx);
+    task.reframe?.(390 / 844);
+    task.start(1);
+    for (let i = 0; i < 90 && ctx.probe.sortLive !== 1; i++) task.update(1 / 30);
+    expect(ctx.probe.sortLive).toBe(1);
+    const dir = ctx.probe.sortKind === "nice" ? "left" : "right";
+    task.onPointer(swipe(dir));
+    expect(ctx.probe.sortSorted).toBe(0);
+    const halfway = Math.max(1, Math.floor((SORT_SEND_MS * 0.4) * 30));
+    for (let i = 0; i < halfway; i++) task.update(1 / 30);
+    expect(ctx.result).toBe(null);
+    expect(ctx.probe.sortSorted).toBe(0);
+    for (let i = 0; i < 20 && ctx.probe.sortSorted === 0; i++) task.update(1 / 30);
+    expect(ctx.probe.sortSorted).toBe(1);
+    expect(ctx.result).toBe(null);
+    task.dispose();
+  });
+
+  it("lets the next present appear while the previous one is still sliding", () => {
+    const ctx = mockCtx(11);
+    const task = createPresentSort(ctx);
+    task.reframe?.(390 / 844);
+    task.start(1);
+    for (let i = 0; i < 90 && ctx.probe.sortLive !== 1; i++) task.update(1 / 30);
+    expect(ctx.probe.sortLive).toBe(1);
+    for (let i = 0; i < 100; i++) task.update(1 / 30);
+    expect(ctx.probe.sortLive).toBe(1);
+    const dir = ctx.probe.sortKind === "nice" ? "left" : "right";
+    task.onPointer(swipe(dir));
+    for (let i = 0; i < 4; i++) task.update(1 / 30);
+    expect(ctx.probe.sortSorted).toBe(0);
+    expect(ctx.probe.sortLive).toBe(1);
+    expect(ctx.result).toBe(null);
     task.dispose();
   });
 });
