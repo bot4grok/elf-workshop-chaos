@@ -10,6 +10,7 @@ export const SORT_GAP_MIN = 1.15;
 export const SORT_START_Y = 2.58;
 export const SORT_END_Y = 0.62;
 export const SORT_SPEED_JITTER = 0.08;
+export const SORT_SEND_MS = 0.5;
 
 export type SortKind = "nice" | "naughty";
 export type SortColor = "red" | "green" | "gold";
