@@ -48,6 +48,11 @@ function mockCtx() {
     santaX: 0,
     chimneyX: 0,
     chimneyOpen: 0,
+    popNx: 0,
+    popNy: 0,
+    popPopped: 0,
+    popHits: 0,
+    popLive: 0,
     seed: 1,
   };
   const ctx = {

@@ -39,6 +39,11 @@ export function mountDebugOverlay(
       santaX: play?.santaX ?? 0,
       chimneyX: play?.chimneyX ?? 0,
       chimneyOpen: play?.chimneyOpen ?? 0,
+      popNx: play?.popNx ?? 0,
+      popNy: play?.popNy ?? 0,
+      popPopped: play?.popPopped ?? 0,
+      popHits: play?.popHits ?? 0,
+      popLive: play?.popLive ?? 0,
       seed: play?.seed ?? null,
     };
     window.__ELF_STATS__ = stats;
