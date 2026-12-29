@@ -1,7 +1,6 @@
 import {
   Group,
   Mesh,
-  MeshBasicMaterial,
   MeshLambertMaterial,
   PerspectiveCamera,
   SphereGeometry,
@@ -19,16 +18,18 @@ import {
   swingX,
 } from "./rules";
 
+const STAGE_Z = 4.2;
+
 function frame(camera: Camera, aspect: number) {
   aimCamera(camera as PerspectiveCamera, aspect, {
     px: 0,
-    py: 2.7,
-    pz: 9.0,
+    py: 1.35,
+    pz: 10.4,
     tx: 0,
-    ty: 1.45,
-    tz: 0.9,
-    fov: 46,
-    portraitFov: 58,
+    ty: 0.5,
+    tz: STAGE_Z,
+    fov: 48,
+    portraitFov: 54,
   });
 }
 
@@ -47,15 +48,15 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
   const geo = new SphereGeometry(1, 10, 8);
   const snowMat = new MeshLambertMaterial({ color: 0xeef3f8 });
   const hangMat = new MeshLambertMaterial({ color: 0xf7fbff });
-  const blobMat = new MeshBasicMaterial({ color: 0x3a2418 });
   const stacked: Mesh[] = [];
   const stackedX: number[] = [];
   const hanging = new Mesh(geo, hangMat);
-  const blob = new Mesh(geo, blobMat);
-  blob.scale.set(0.7, 0.04, 0.7);
-  blob.position.set(0, 0.02, 1.2);
-  hanging.position.z = 1.2;
-  group.add(hanging, blob);
+  const patchMat = new MeshLambertMaterial({ color: 0xe8eef6 });
+  const patch = new Mesh(geo, patchMat);
+  patch.scale.set(1.35, 0.07, 0.72);
+  patch.position.set(0, 0.05, STAGE_Z);
+  hanging.position.z = STAGE_Z;
+  group.add(hanging, patch);
 
   let t = 0;
   let dropping = false;
@@ -79,7 +80,7 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
   function placeHang() {
     const r = radiusFor(nextIndex);
     hanging.scale.setScalar(r);
-    hanging.position.y = yFor(nextIndex) + 1.35;
+    hanging.position.y = yFor(nextIndex) + 0.22;
     hanging.visible = true;
   }
 
@@ -88,13 +89,13 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
     const y = yFor(nextIndex);
     const offset = nextIndex === 0 ? dropX : dropX - stackedX[stackedX.length - 1];
     if (nextIndex > 0 && !dropStays(offset, limit)) {
-      hanging.position.set(dropX, y, 1.2);
+      hanging.position.set(dropX, y, STAGE_Z);
       finish(false);
       return;
     }
     const mesh = new Mesh(geo, snowMat);
     mesh.scale.setScalar(r);
-    mesh.position.set(dropX, y, 1.2);
+    mesh.position.set(dropX, y, STAGE_Z);
     group.add(mesh);
     stacked.push(mesh);
     stackedX.push(dropX);
@@ -138,6 +139,7 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
       dropY += dropV * dt;
       hanging.position.x = dropX;
       hanging.position.y = dropY;
+      hanging.position.z = STAGE_Z;
       if (dropY <= yFor(nextIndex)) land();
     },
     onPointer(e) {
@@ -157,10 +159,17 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
       geo.dispose();
       snowMat.dispose();
       hangMat.dispose();
-      blobMat.dispose();
+      patchMat.dispose();
       ctx.probe.snowX = 0;
     },
   };
 };
 
 createSnowmanStacker.id = "snowman-stacker";
+createSnowmanStacker.tutorial = {
+  body(verb) {
+    const act = verb === "tap" ? "Tap" : "Click";
+    return `${act} when the swinging snowball is over the stack. Three straight balls win; a crooked drop fails.`;
+  },
+  illustration: `<svg viewBox="0 0 160 72" aria-hidden="true"><circle cx="70" cy="60" r="14" fill="#eef3f8"/><circle cx="70" cy="40" r="11" fill="#eef3f8"/><circle cx="118" cy="18" r="9" fill="#f7fbff"/><path d="M118 28v20" stroke="#fff6e8" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/><circle cx="132" cy="32" r="4" fill="#fff6e8"/><path d="M132 38c2 7 6 10 9 6" fill="none" stroke="#fff6e8" stroke-width="3" stroke-linecap="round"/></svg>`,
+};

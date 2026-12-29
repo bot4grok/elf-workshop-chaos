@@ -21,6 +21,7 @@ let paintDebug: (() => void) | undefined;
 let shell: ReturnType<typeof createShell>;
 const overlay = createOverlay(overlayRoot, {
   onStart: () => shell.start(),
+  onGo: () => shell.confirmTutorial(),
   onPause: () => shell.pause(),
   onResume: () => shell.resume(),
   onContinue: () => shell.continueResult(),

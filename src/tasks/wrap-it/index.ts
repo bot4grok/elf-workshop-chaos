@@ -152,3 +152,10 @@ export const createWrapIt: TaskFactory = (ctx) => {
 };
 
 createWrapIt.id = "wrap-it";
+createWrapIt.tutorial = {
+  body(verb) {
+    const act = verb === "tap" ? "Tap" : "Click";
+    return `${act} the ribbon that matches the present. Match three before one slides off the belt.`;
+  },
+  illustration: `<svg viewBox="0 0 160 72" aria-hidden="true"><rect x="8" y="22" width="34" height="26" rx="2" fill="#b13228"/><rect x="8" y="32" width="34" height="6" fill="#d4a017"/><rect x="21" y="22" width="7" height="26" fill="#d4a017"/><circle cx="70" cy="36" r="12" fill="#b13228" stroke="#fff6e8" stroke-width="2"/><circle cx="102" cy="36" r="12" fill="#1f6b3a" stroke="#fff6e8" stroke-width="2"/><circle cx="134" cy="36" r="12" fill="#d4a017" stroke="#fff6e8" stroke-width="2"/><path d="M78 50c4 8 10 12 14 8" fill="none" stroke="#fff6e8" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="48" r="3.5" fill="#fff6e8"/></svg>`,
+};

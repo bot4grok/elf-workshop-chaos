@@ -1,5 +1,6 @@
 export type GameState =
   | "title"
+  | "tutorial"
   | "taskIntro"
   | "playing"
   | "paused"
@@ -8,6 +9,8 @@ export type GameState =
 
 export type GameEvent =
   | { type: "START" }
+  | { type: "SHOW_TUTORIAL" }
+  | { type: "TUTORIAL_DONE" }
   | { type: "INTRO_DONE" }
   | { type: "PAUSE" }
   | { type: "RESUME" }
@@ -18,7 +21,8 @@ export type GameEvent =
 
 const transitions: Record<GameState, Partial<Record<GameEvent["type"], GameState>>> = {
   title: { START: "taskIntro" },
-  taskIntro: { INTRO_DONE: "playing" },
+  taskIntro: { INTRO_DONE: "playing", SHOW_TUTORIAL: "tutorial" },
+  tutorial: { TUTORIAL_DONE: "playing" },
   playing: { PAUSE: "paused", TASK_ENDED: "result" },
   paused: { RESUME: "playing" },
   result: { NEXT: "taskIntro", GAME_OVER: "gameOver" },

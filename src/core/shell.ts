@@ -9,6 +9,7 @@ import type { createPerformance } from "../render/performance";
 import { createTaskDealer, tasks } from "./registry";
 import { createFsm } from "./fsm";
 import { addClear } from "./scoring";
+import { createTutorialLog, pointerVerb } from "./tutorials";
 
 const INTRO_MS = 1100;
 
@@ -27,6 +28,7 @@ export function createShell(opts: {
   const fsm = createFsm();
   const sfx = createSfx();
   const dealer = createTaskDealer();
+  const tutorials = createTutorialLog();
   const probe: PlayProbe = {
     taskId: null,
     wrapColor: null,
@@ -81,10 +83,20 @@ export function createShell(opts: {
       controls: overlay.controls,
       probe,
     });
-    overlay.showIntro(task.prompt);
     task.start(speedLevel);
     applyFrame();
     render();
+    if (tutorials.appearance(factory.id) === "tutorial") {
+      fsm.send({ type: "SHOW_TUTORIAL" });
+      overlay.showTutorial(
+        task.prompt,
+        factory.tutorial.body(pointerVerb()),
+        factory.tutorial.illustration,
+      );
+      render();
+      return;
+    }
+    overlay.showIntro(task.prompt);
     introTimer = window.setTimeout(() => {
       introTimer = 0;
       if (fsm.getState() !== "taskIntro") return;
@@ -150,8 +162,17 @@ export function createShell(opts: {
       speedLevel = 1;
       score = 0;
       completedInRound = 0;
+      tutorials.reset();
       fsm.send({ type: "START" });
       beginIntro();
+    },
+    confirmTutorial() {
+      if (fsm.getState() !== "tutorial") return;
+      tutorials.dismiss();
+      fsm.send({ type: "TUTORIAL_DONE" });
+      overlay.showPlaying(lives, score);
+      lastTime = 0;
+      perf.startLoop();
     },
     pause() {
       if (fsm.getState() !== "playing") return;
