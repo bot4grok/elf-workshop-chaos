@@ -1,5 +1,6 @@
 export type OverlayHandlers = {
   onStart: () => void;
+  onPause: () => void;
   onResume: () => void;
   onContinue: () => void;
   onRestart: () => void;
@@ -18,8 +19,10 @@ export function createOverlay(root: HTMLElement, handlers: OverlayHandlers) {
     </section>
     <div class="hud" data-hud>
       <span data-lives></span>
+      <button class="btn btn-pause" type="button" data-action="pause">Pause</button>
       <span data-score></span>
     </div>
+    <div class="play-controls" data-play-controls></div>
     <section class="screen interactive" data-screen="paused">
       <h1>Paused</h1>
       <button class="btn" type="button" data-action="resume">Resume</button>
@@ -44,6 +47,7 @@ export function createOverlay(root: HTMLElement, handlers: OverlayHandlers) {
     gameover: root.querySelector('[data-screen="gameover"]') as HTMLElement,
   };
   const hud = root.querySelector("[data-hud]") as HTMLElement;
+  const controls = root.querySelector("[data-play-controls]") as HTMLElement;
   const highScoreEl = root.querySelector("[data-highscore]") as HTMLElement;
   const promptEl = root.querySelector("[data-prompt]") as HTMLElement;
   const livesEl = root.querySelector("[data-lives]") as HTMLElement;
@@ -55,15 +59,18 @@ export function createOverlay(root: HTMLElement, handlers: OverlayHandlers) {
   function show(name: keyof typeof screens | "playing") {
     for (const screen of Object.values(screens)) screen.classList.remove("active");
     hud.classList.toggle("active", name === "playing");
+    controls.classList.toggle("active", name === "playing");
     if (name !== "playing") screens[name].classList.add("active");
   }
 
   root.querySelector('[data-action="start"]')!.addEventListener("click", handlers.onStart);
+  root.querySelector('[data-action="pause"]')!.addEventListener("click", handlers.onPause);
   root.querySelector('[data-action="resume"]')!.addEventListener("click", handlers.onResume);
   root.querySelector('[data-action="continue"]')!.addEventListener("click", handlers.onContinue);
   root.querySelector('[data-action="restart"]')!.addEventListener("click", handlers.onRestart);
 
   return {
+    controls,
     showTitle(highScore: number) {
       highScoreEl.textContent = String(highScore);
       show("title");

@@ -9,5 +9,11 @@ interface Window {
     triangles: number;
     geometries: number;
     textures: number;
+    state?: string | null;
+    taskId?: string | null;
+    wrapColor?: string | null;
+    cookiePath?: { x: number; y: number }[] | null;
+    snowX?: number;
+    snowLimit?: number;
   };
 }

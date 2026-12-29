@@ -1,13 +1,14 @@
-import type { Camera, Scene, WebGLRenderer } from "three";
+import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import { createSfx } from "../audio/sfx";
 import type { PointerInput } from "../input/pointer";
-import type { TaskModule } from "../tasks/types";
-import { pickTask } from "./registry";
-import { createFsm } from "./fsm";
-import { addClear } from "./scoring";
+import { titleAim } from "../render/aim";
 import { loadHighScore, saveHighScore } from "../save/highscore";
+import type { PlayProbe, TaskModule } from "../tasks/types";
 import type { createOverlay } from "../ui/overlay";
 import type { createPerformance } from "../render/performance";
+import { createTaskDealer, tasks } from "./registry";
+import { createFsm } from "./fsm";
+import { addClear } from "./scoring";
 
 const INTRO_MS = 1100;
 
@@ -17,7 +18,7 @@ type Performance = ReturnType<typeof createPerformance>;
 export function createShell(opts: {
   renderer: WebGLRenderer;
   scene: Scene;
-  camera: Camera;
+  camera: PerspectiveCamera;
   overlay: Overlay;
   perf: Performance;
   onRendered?: () => void;
@@ -25,13 +26,23 @@ export function createShell(opts: {
   const { renderer, scene, camera, overlay, perf } = opts;
   const fsm = createFsm();
   const sfx = createSfx();
+  const dealer = createTaskDealer();
+  const probe: PlayProbe = {
+    taskId: null,
+    wrapColor: null,
+    cookiePath: null,
+    snowX: 0,
+    snowLimit: 0.4,
+  };
   let task: TaskModule | null = null;
   let lives = 3;
   let speedLevel = 1;
   let score = 0;
+  let completedInRound = 0;
   let ended = false;
   let lastTime = 0;
   let introTimer = 0;
+  let aspect = 1;
 
   function render() {
     renderer.render(scene, camera);
@@ -48,26 +59,36 @@ export function createShell(opts: {
   function disposeTask() {
     task?.dispose();
     task = null;
+    probe.taskId = null;
+  }
+
+  function applyFrame() {
+    const state = fsm.getState();
+    if (state === "title" || state === "gameOver") titleAim(camera, aspect);
+    else task?.reframe?.(aspect);
   }
 
   function beginIntro() {
     ended = false;
     disposeTask();
-    const factory = pickTask(0);
+    const factory = dealer.next();
     task = factory({
       scene,
       camera,
       succeed: () => endTask(true),
       fail: () => endTask(false),
       playSfx: (name) => sfx.play(name),
+      controls: overlay.controls,
+      probe,
     });
     overlay.showIntro(task.prompt);
+    task.start(speedLevel);
+    applyFrame();
     render();
     introTimer = window.setTimeout(() => {
       introTimer = 0;
       if (fsm.getState() !== "taskIntro") return;
       fsm.send({ type: "INTRO_DONE" });
-      task?.start(speedLevel);
       overlay.showPlaying(lives, score);
       lastTime = 0;
       perf.startLoop();
@@ -80,6 +101,11 @@ export function createShell(opts: {
     perf.stopLoop();
     if (success) score = addClear(score, speedLevel);
     else lives -= 1;
+    completedInRound += 1;
+    if (completedInRound >= tasks.length) {
+      speedLevel += 1;
+      completedInRound = 0;
+    }
     disposeTask();
     fsm.send({ type: "TASK_ENDED" });
     overlay.showResult(success, score);
@@ -89,6 +115,7 @@ export function createShell(opts: {
   function goTitle() {
     clearIntroTimer();
     disposeTask();
+    titleAim(camera, aspect);
     overlay.showTitle(loadHighScore());
     render();
   }
@@ -122,8 +149,16 @@ export function createShell(opts: {
       lives = 3;
       speedLevel = 1;
       score = 0;
+      completedInRound = 0;
       fsm.send({ type: "START" });
       beginIntro();
+    },
+    pause() {
+      if (fsm.getState() !== "playing") return;
+      perf.stopLoop();
+      fsm.send({ type: "PAUSE" });
+      overlay.showPaused();
+      render();
     },
     resume() {
       if (fsm.getState() !== "paused") return;
@@ -137,7 +172,9 @@ export function createShell(opts: {
       if (fsm.getState() !== "result") return;
       if (lives <= 0) {
         const best = saveHighScore(score);
+        sfx.play("over");
         fsm.send({ type: "GAME_OVER" });
+        titleAim(camera, aspect);
         overlay.showGameOver(score, best);
         render();
         return;
@@ -153,11 +190,18 @@ export function createShell(opts: {
     onPointer(e: PointerInput) {
       if (fsm.getState() === "playing") task?.onPointer(e);
     },
+    reframe(nextAspect: number) {
+      aspect = nextAspect;
+      applyFrame();
+    },
     requestRender() {
       if (!perf.isLooping()) render();
     },
     getState() {
       return fsm.getState();
+    },
+    getProbe() {
+      return probe;
     },
   };
 }

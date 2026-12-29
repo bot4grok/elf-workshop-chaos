@@ -4,8 +4,6 @@ A solo low-poly 3D browser game of Christmas microgames. Built to run on desktop
 
 Play: https://bot4grok.github.io/elf-workshop-chaos/
 
-Phase 1 is the skeleton: workshop backdrop, title screen, game-flow state machine, task registry, and GitHub Pages deploy. Microgames come next.
-
 ## Develop
 
 ```bash

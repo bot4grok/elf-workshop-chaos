@@ -39,3 +39,5 @@ export const createStubTask: TaskFactory = (ctx) => {
     },
   };
 };
+
+createStubTask.id = "stub";

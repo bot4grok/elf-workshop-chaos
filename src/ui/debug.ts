@@ -1,8 +1,11 @@
 import type { WebGLRenderer } from "three";
+import type { PlayProbe } from "../tasks/types";
+import type { GameState } from "../core/fsm";
 
 export function mountDebugOverlay(
   renderer: WebGLRenderer,
   getDpr: () => number,
+  getPlay?: () => PlayProbe & { state: GameState },
 ) {
   const el = document.createElement("div");
   el.id = "debug";
@@ -16,6 +19,7 @@ export function mountDebugOverlay(
 
   function paint() {
     const info = renderer.info;
+    const play = getPlay?.();
     const stats = {
       fps,
       frameMs,
@@ -24,6 +28,12 @@ export function mountDebugOverlay(
       triangles: info.render.triangles,
       geometries: info.memory.geometries,
       textures: info.memory.textures,
+      state: play?.state ?? null,
+      taskId: play?.taskId ?? null,
+      wrapColor: play?.wrapColor ?? null,
+      cookiePath: play?.cookiePath ?? null,
+      snowX: play?.snowX ?? 0,
+      snowLimit: play?.snowLimit ?? 0,
     };
     window.__ELF_STATS__ = stats;
     el.textContent =
@@ -32,7 +42,8 @@ export function mountDebugOverlay(
       `DPR ${stats.dpr.toFixed(2)}\n` +
       `draws ${stats.calls}\n` +
       `tris ${stats.triangles}\n` +
-      `geo ${stats.geometries} tex ${stats.textures}`;
+      `geo ${stats.geometries} tex ${stats.textures}\n` +
+      `${stats.state ?? "-"} ${stats.taskId ?? ""}`;
   }
 
   return {

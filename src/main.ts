@@ -21,6 +21,7 @@ let paintDebug: (() => void) | undefined;
 let shell: ReturnType<typeof createShell>;
 const overlay = createOverlay(overlayRoot, {
   onStart: () => shell.start(),
+  onPause: () => shell.pause(),
   onResume: () => shell.resume(),
   onContinue: () => shell.continueResult(),
   onRestart: () => shell.restart(),
@@ -39,8 +40,10 @@ function layout() {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   perf.applySize(w, h);
-  camera.aspect = w / Math.max(h, 1);
+  const aspect = w / Math.max(h, 1);
+  camera.aspect = aspect;
   camera.updateProjectionMatrix();
+  shell.reframe(aspect);
   shell.requestRender();
   paintDebug?.();
 }
@@ -54,7 +57,10 @@ shell.boot();
 
 if (debugOn) {
   void import("./ui/debug").then(({ mountDebugOverlay }) => {
-    const debug = mountDebugOverlay(renderer, () => perf.getDpr());
+    const debug = mountDebugOverlay(renderer, () => perf.getDpr(), () => ({
+      state: shell.getState(),
+      ...shell.getProbe(),
+    }));
     onRendered = () => debug.onRendered();
     paintDebug = () => debug.paint();
     debug.paint();
