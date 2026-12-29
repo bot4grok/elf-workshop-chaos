@@ -5,6 +5,7 @@ import {
   isSwipe,
   isTapMove,
   swipeDirection,
+  type PointerType,
 } from "../src/input/pointer";
 
 describe("shared pointer gestures", () => {
@@ -27,5 +28,12 @@ describe("shared pointer gestures", () => {
     expect(swipeDirection(40, 8)).toBe("right");
     expect(swipeDirection(4, -40)).toBe("up");
     expect(swipeDirection(4, 40)).toBe("down");
+  });
+
+  it("names hold start and end as shared gesture types", () => {
+    const start: PointerType = "holdStart";
+    const end: PointerType = "holdEnd";
+    expect(start).toBe("holdStart");
+    expect(end).toBe("holdEnd");
   });
 });

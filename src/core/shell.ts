@@ -65,6 +65,13 @@ export function createShell(opts: {
     feedMisses: 0,
     feedMouth: 0,
     feedReady: 0,
+    hideHeld: 0,
+    hideLook: 0,
+    hideWarn: 0,
+    hideElfX: 0,
+    hideJarX: 0,
+    hideNx: 0,
+    hideNy: 0,
     seed: null,
   };
   let task: TaskModule | null = null;
