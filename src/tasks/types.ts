@@ -1,4 +1,5 @@
 import type { Camera, Scene } from "three";
+import type { Rng } from "../core/random";
 import type { TaskTutorial } from "../core/tutorials";
 import type { PointerInput } from "../input/pointer";
 
@@ -7,9 +8,12 @@ export type SfxName = "ok" | "fail" | "drop" | "over";
 export type PlayProbe = {
   taskId: string | null;
   wrapColor: string | null;
+  wrapPlan: string[] | null;
   cookiePath: { x: number; y: number }[] | null;
+  cookieShape: string | null;
   snowX: number;
   snowLimit: number;
+  seed: number | null;
 };
 
 export interface TaskModule {
@@ -25,6 +29,7 @@ export interface TaskModule {
 export interface TaskContext {
   scene: Scene;
   camera: Camera;
+  rng: Rng;
   succeed(headline: string, reason: string): void;
   fail(headline: string, reason: string): void;
   playSfx(name: SfxName): void;

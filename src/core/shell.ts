@@ -8,6 +8,7 @@ import type { createOverlay } from "../ui/overlay";
 import type { createPerformance } from "../render/performance";
 import { createTaskDealer, tasks } from "./registry";
 import { createFsm } from "./fsm";
+import { createRng, freshSeed, type Rng } from "./random";
 import {
   RESULT_HOLD_MS,
   buildResultView,
@@ -28,19 +29,24 @@ export function createShell(opts: {
   camera: PerspectiveCamera;
   overlay: Overlay;
   perf: Performance;
+  seed?: number | null;
   onRendered?: () => void;
 }) {
   const { renderer, scene, camera, overlay, perf } = opts;
   const fsm = createFsm();
   const sfx = createSfx();
-  const dealer = createTaskDealer();
+  let rng: Rng = createRng(1);
+  let dealer = createTaskDealer(() => rng.next());
   const tutorials = createTutorialLog();
   const probe: PlayProbe = {
     taskId: null,
     wrapColor: null,
+    wrapPlan: null,
     cookiePath: null,
+    cookieShape: null,
     snowX: 0,
     snowLimit: 0.4,
+    seed: null,
   };
   let task: TaskModule | null = null;
   let lives = 3;
@@ -93,6 +99,7 @@ export function createShell(opts: {
     task = factory({
       scene,
       camera,
+      rng,
       succeed: (headline, reason) => endTask({ ok: true, headline, reason }),
       fail: (headline, reason) => endTask({ ok: false, headline, reason }),
       playSfx: (name) => sfx.play(name),
@@ -224,6 +231,9 @@ export function createShell(opts: {
       completedInRound = 0;
       tasksCleared = 0;
       peakSpeed = 1;
+      rng = createRng(opts.seed ?? freshSeed());
+      dealer = createTaskDealer(() => rng.next());
+      probe.seed = rng.seed;
       tutorials.reset();
       fsm.send({ type: "START" });
       beginIntro();

@@ -1,3 +1,5 @@
+import type { Rng } from "../../core/random";
+
 export const SNOW_COUNT = 5;
 export const SNOW_SPEED_BASE = 1.55;
 export const SNOW_SPEED_RAMP = 0.28;
@@ -27,6 +29,20 @@ export function snowAmplitude(): number {
 
 export function snowSpeed(difficulty: number): number {
   return SNOW_SPEED_BASE + (difficulty - 1) * SNOW_SPEED_RAMP;
+}
+
+export type SnowSwing = {
+  phase: number;
+  direction: 1 | -1;
+  speed: number;
+};
+
+export function snowSwingForBall(difficulty: number, rng: Rng): SnowSwing {
+  return {
+    phase: rng.float(0, Math.PI * 2),
+    direction: rng.sign(),
+    speed: snowSpeed(difficulty) * rng.float(0.9, 1.1),
+  };
 }
 
 export function snowMaxOffset(difficulty: number): number {

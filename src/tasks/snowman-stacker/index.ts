@@ -15,7 +15,7 @@ import {
   snowFailReason,
   snowMaxOffset,
   snowRadius,
-  snowSpeed,
+  snowSwingForBall,
   snowWinReason,
   stackStraight,
   swingX,
@@ -71,8 +71,11 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
   let reported = false;
   let failKind: "offset" | "lean" = "offset";
   let amp = snowAmplitude();
-  let speed = snowSpeed(1);
+  let speed = 1.55;
+  let phase = 0;
+  let direction: 1 | -1 = 1;
   let limit = snowMaxOffset(1);
+  let difficulty = 1;
 
   function finish(ok: boolean) {
     if (reported) return;
@@ -83,10 +86,17 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
   }
 
   function placeHang() {
+    const swing = snowSwingForBall(difficulty, ctx.rng);
+    phase = swing.phase;
+    direction = swing.direction;
+    speed = swing.speed;
+    t = 0;
     const r = radiusFor(nextIndex, needed);
     hanging.scale.setScalar(r);
     hanging.position.y = yFor(nextIndex, needed) + 0.22;
+    hanging.position.x = direction * swingX(phase, amp, speed);
     hanging.visible = true;
+    ctx.probe.snowX = hanging.position.x;
   }
 
   function land() {
@@ -114,7 +124,6 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
       hanging.visible = false;
       return;
     }
-    t = 0;
     placeHang();
   }
 
@@ -124,7 +133,7 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
     start(level: number) {
       reported = false;
       amp = snowAmplitude();
-      speed = snowSpeed(level);
+      difficulty = level;
       needed = snowCount(level);
       limit = snowMaxOffset(level);
       t = 0;
@@ -140,7 +149,7 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
       if (reported) return;
       if (!dropping) {
         t += dt;
-        hanging.position.x = swingX(t, amp, speed);
+        hanging.position.x = direction * swingX(t + phase, amp, speed);
         ctx.probe.snowX = hanging.position.x;
         return;
       }

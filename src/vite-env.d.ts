@@ -12,8 +12,11 @@ interface Window {
     state?: string | null;
     taskId?: string | null;
     wrapColor?: string | null;
+    wrapPlan?: string[] | null;
     cookiePath?: { x: number; y: number }[] | null;
+    cookieShape?: string | null;
     snowX?: number;
     snowLimit?: number;
+    seed?: number | null;
   };
 }
