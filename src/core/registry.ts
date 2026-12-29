@@ -1,3 +1,4 @@
+import { createChimneyDrop } from "../tasks/chimney-drop";
 import { createCookieCutter } from "../tasks/cookie-cutter";
 import { createSnowmanStacker } from "../tasks/snowman-stacker";
 import type { TaskFactory } from "../tasks/types";
@@ -9,6 +10,7 @@ export const tasks: TaskFactory[] = [
   createWrapIt,
   createCookieCutter,
   createSnowmanStacker,
+  createChimneyDrop,
 ];
 
 export function createTaskDealer(rand: () => number = Math.random) {

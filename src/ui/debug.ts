@@ -36,6 +36,9 @@ export function mountDebugOverlay(
       cookieShape: play?.cookieShape ?? null,
       snowX: play?.snowX ?? 0,
       snowLimit: play?.snowLimit ?? 0,
+      santaX: play?.santaX ?? 0,
+      chimneyX: play?.chimneyX ?? 0,
+      chimneyOpen: play?.chimneyOpen ?? 0,
       seed: play?.seed ?? null,
     };
     window.__ELF_STATS__ = stats;
