@@ -49,6 +49,12 @@ export function mountDebugOverlay(
       sortSorted: play?.sortSorted ?? 0,
       sortLive: play?.sortLive ?? 0,
       sortKind: play?.sortKind ?? null,
+      feedNx: play?.feedNx ?? 0,
+      feedNy: play?.feedNy ?? 0,
+      feedFed: play?.feedFed ?? 0,
+      feedMisses: play?.feedMisses ?? 0,
+      feedMouth: play?.feedMouth ?? 0,
+      feedReady: play?.feedReady ?? 0,
       seed: play?.seed ?? null,
     };
     window.__ELF_STATS__ = stats;

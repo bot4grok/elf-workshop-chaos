@@ -63,9 +63,9 @@ describe("task tutorial copy", () => {
         expect(tap).toMatch(/Hold and drag/i);
         expect(click).toMatch(/^Drag /);
         expect(click).not.toMatch(/Hold and drag/i);
-      } else if (factory.id === "present-sort") {
-        expect(tap).toMatch(/Swipe/);
-        expect(click).toMatch(/Swipe/);
+      } else if (factory.id === "present-sort" || factory.id === "feed-rudolph") {
+        expect(tap).toMatch(/Flick|Swipe/);
+        expect(click).toMatch(/Flick|Swipe/);
       } else {
         expect(tap).toMatch(/Tap/);
         expect(click).toMatch(/Click/);

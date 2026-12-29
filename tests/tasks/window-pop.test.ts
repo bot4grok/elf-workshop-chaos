@@ -64,6 +64,12 @@ function mockCtx(seed = 3) {
     sortSorted: 0,
     sortLive: 0,
     sortKind: null,
+    feedNx: 0,
+    feedNy: 0,
+    feedFed: 0,
+    feedMisses: 0,
+    feedMouth: 0,
+    feedReady: 0,
     seed,
   };
   const ctx = {
