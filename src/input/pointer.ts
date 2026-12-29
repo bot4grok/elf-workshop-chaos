@@ -32,9 +32,19 @@ export type PointerInput = {
 };
 
 export const TAP_MAX_PX = 28;
+export const SWIPE_MAX_MS = 480;
 
 export function isTapMove(dx: number, dy: number): boolean {
   return Math.hypot(dx, dy) <= TAP_MAX_PX;
+}
+
+export function swipeDirection(dx: number, dy: number): SwipeDirection {
+  if (Math.abs(dx) >= Math.abs(dy)) return dx < 0 ? "left" : "right";
+  return dy < 0 ? "up" : "down";
+}
+
+export function isSwipe(dx: number, dy: number, duration: number): boolean {
+  return !isTapMove(dx, dy) && duration <= SWIPE_MAX_MS;
 }
 
 type Stroke = {
@@ -120,8 +130,12 @@ export function attachPointer(el: HTMLElement, emit: (e: PointerInput) => void):
     if (ev.pointerId !== activeId || !stroke) return;
     const up = readPoint(el, ev, "up", "up", stroke);
     emit(up);
-    if (isTapMove(up.x - stroke.startX, up.y - stroke.startY)) {
+    const dx = up.x - stroke.startX;
+    const dy = up.y - stroke.startY;
+    if (isTapMove(dx, dy)) {
       emit({ ...up, type: "tap" });
+    } else if (isSwipe(dx, dy, up.duration)) {
+      emit({ ...up, type: "swipe", direction: swipeDirection(dx, dy) });
     }
     activeId = null;
     stroke = null;

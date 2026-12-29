@@ -21,6 +21,11 @@ export type PlayProbe = {
   popPopped: number;
   popHits: number;
   popLive: number;
+  sortNx: number;
+  sortNy: number;
+  sortSorted: number;
+  sortLive: number;
+  sortKind: string | null;
   seed: number | null;
 };
 
