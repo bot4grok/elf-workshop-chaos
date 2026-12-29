@@ -35,5 +35,11 @@ describe("shared pointer gestures", () => {
     const end: PointerType = "holdEnd";
     expect(start).toBe("holdStart");
     expect(end).toBe("holdEnd");
+    const dragStart: PointerType = "dragStart";
+    const drag: PointerType = "drag";
+    const dragEnd: PointerType = "dragEnd";
+    expect(dragStart).toBe("dragStart");
+    expect(drag).toBe("drag");
+    expect(dragEnd).toBe("dragEnd");
   });
 });

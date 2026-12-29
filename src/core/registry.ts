@@ -5,6 +5,7 @@ import { createHideElf } from "../tasks/hide-elf";
 import { createPresentSort } from "../tasks/present-sort";
 import { createSnowmanStacker } from "../tasks/snowman-stacker";
 import type { TaskFactory } from "../tasks/types";
+import { createUntangleLights } from "../tasks/untangle-lights";
 import { createWindowPop } from "../tasks/window-pop";
 import { createWrapIt } from "../tasks/wrap-it";
 import { createDealer } from "./order";
@@ -19,6 +20,7 @@ export const tasks: TaskFactory[] = [
   createPresentSort,
   createFeedRudolph,
   createHideElf,
+  createUntangleLights,
 ];
 
 export function createTaskDealer(rand: () => number = Math.random) {
