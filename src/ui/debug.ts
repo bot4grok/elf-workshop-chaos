@@ -62,6 +62,13 @@ export function mountDebugOverlay(
       hideJarX: play?.hideJarX ?? 0,
       hideNx: play?.hideNx ?? 0,
       hideNy: play?.hideNy ?? 0,
+      untangleCross: play?.untangleCross ?? 0,
+      untangleN: play?.untangleN ?? 0,
+      untangleHeld: play?.untangleHeld ?? 0,
+      untangleNx: play?.untangleNx ?? 0,
+      untangleNy: play?.untangleNy ?? 0,
+      untangleTx: play?.untangleTx ?? 0,
+      untangleTy: play?.untangleTy ?? 0,
       seed: play?.seed ?? null,
     };
     window.__ELF_STATS__ = stats;

@@ -72,6 +72,13 @@ export function createShell(opts: {
     hideJarX: 0,
     hideNx: 0,
     hideNy: 0,
+    untangleCross: 0,
+    untangleN: 0,
+    untangleHeld: 0,
+    untangleNx: 0,
+    untangleNy: 0,
+    untangleTx: 0,
+    untangleTy: 0,
     seed: null,
   };
   let task: TaskModule | null = null;

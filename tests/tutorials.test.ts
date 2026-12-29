@@ -69,6 +69,9 @@ describe("task tutorial copy", () => {
       } else if (factory.id === "hide-elf") {
         expect(tap).toMatch(/Hold/);
         expect(click).toMatch(/Hold/);
+      } else if (factory.id === "untangle-lights") {
+        expect(tap).toMatch(/Drag/);
+        expect(click).toMatch(/Drag/);
       } else {
         expect(tap).toMatch(/Tap/);
         expect(click).toMatch(/Click/);

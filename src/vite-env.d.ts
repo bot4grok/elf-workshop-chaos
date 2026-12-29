@@ -43,6 +43,13 @@ interface Window {
     hideJarX?: number;
     hideNx?: number;
     hideNy?: number;
+    untangleCross?: number;
+    untangleN?: number;
+    untangleHeld?: number;
+    untangleNx?: number;
+    untangleNy?: number;
+    untangleTx?: number;
+    untangleTy?: number;
     seed?: number | null;
   };
 }

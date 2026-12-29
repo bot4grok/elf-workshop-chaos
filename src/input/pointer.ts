@@ -100,10 +100,12 @@ function readPoint(
 export function attachPointer(el: HTMLElement, emit: (e: PointerInput) => void): () => void {
   let activeId: number | null = null;
   let stroke: Stroke | null = null;
+  let dragging = false;
 
   function onDown(ev: PointerEvent) {
     if (activeId !== null) return;
     activeId = ev.pointerId;
+    dragging = false;
     const p = pointOn(el, ev);
     stroke = {
       startX: p.x,
@@ -125,6 +127,14 @@ export function attachPointer(el: HTMLElement, emit: (e: PointerInput) => void):
     stroke.lastY = event.y;
     stroke.lastT = event.time;
     emit(event);
+    const dx = event.x - stroke.startX;
+    const dy = event.y - stroke.startY;
+    if (!dragging && !isTapMove(dx, dy)) {
+      dragging = true;
+      emit({ ...event, type: "dragStart" });
+    } else if (dragging) {
+      emit({ ...event, type: "drag" });
+    }
   }
 
   function onUp(ev: PointerEvent) {
@@ -138,9 +148,11 @@ export function attachPointer(el: HTMLElement, emit: (e: PointerInput) => void):
     } else if (isSwipe(dx, dy, up.duration)) {
       emit({ ...up, type: "swipe", direction: swipeDirection(dx, dy) });
     }
+    if (dragging) emit({ ...up, type: "dragEnd", reason: "release" });
     emit({ ...up, type: "holdEnd", reason: "release" });
     activeId = null;
     stroke = null;
+    dragging = false;
   }
 
   function onCancel(ev: PointerEvent) {
@@ -150,9 +162,11 @@ export function attachPointer(el: HTMLElement, emit: (e: PointerInput) => void):
       reason: "cancel" as const,
     };
     emit(cancel);
+    if (dragging) emit({ ...cancel, type: "dragEnd" });
     emit({ ...cancel, type: "holdEnd" });
     activeId = null;
     stroke = null;
+    dragging = false;
   }
 
   function block(ev: Event) {
