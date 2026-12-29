@@ -55,6 +55,13 @@ export function mountDebugOverlay(
       feedMisses: play?.feedMisses ?? 0,
       feedMouth: play?.feedMouth ?? 0,
       feedReady: play?.feedReady ?? 0,
+      hideHeld: play?.hideHeld ?? 0,
+      hideLook: play?.hideLook ?? 0,
+      hideWarn: play?.hideWarn ?? 0,
+      hideElfX: play?.hideElfX ?? 0,
+      hideJarX: play?.hideJarX ?? 0,
+      hideNx: play?.hideNx ?? 0,
+      hideNy: play?.hideNy ?? 0,
       seed: play?.seed ?? null,
     };
     window.__ELF_STATS__ = stats;

@@ -66,6 +66,9 @@ describe("task tutorial copy", () => {
       } else if (factory.id === "present-sort" || factory.id === "feed-rudolph") {
         expect(tap).toMatch(/Flick|Swipe/);
         expect(click).toMatch(/Flick|Swipe/);
+      } else if (factory.id === "hide-elf") {
+        expect(tap).toMatch(/Hold/);
+        expect(click).toMatch(/Hold/);
       } else {
         expect(tap).toMatch(/Tap/);
         expect(click).toMatch(/Click/);

@@ -36,6 +36,13 @@ interface Window {
     feedMisses?: number;
     feedMouth?: number;
     feedReady?: number;
+    hideHeld?: number;
+    hideLook?: number;
+    hideWarn?: number;
+    hideElfX?: number;
+    hideJarX?: number;
+    hideNx?: number;
+    hideNy?: number;
     seed?: number | null;
   };
 }

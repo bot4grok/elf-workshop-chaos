@@ -115,6 +115,7 @@ export function attachPointer(el: HTMLElement, emit: (e: PointerInput) => void):
     };
     el.setPointerCapture(ev.pointerId);
     emit(readPoint(el, ev, "down", "down", stroke));
+    emit(readPoint(el, ev, "down", "holdStart", stroke));
   }
 
   function onMove(ev: PointerEvent) {
@@ -137,16 +138,19 @@ export function attachPointer(el: HTMLElement, emit: (e: PointerInput) => void):
     } else if (isSwipe(dx, dy, up.duration)) {
       emit({ ...up, type: "swipe", direction: swipeDirection(dx, dy) });
     }
+    emit({ ...up, type: "holdEnd", reason: "release" });
     activeId = null;
     stroke = null;
   }
 
   function onCancel(ev: PointerEvent) {
     if (ev.pointerId !== activeId || !stroke) return;
-    emit({
+    const cancel = {
       ...readPoint(el, ev, "cancel", "cancel", stroke),
-      reason: "cancel",
-    });
+      reason: "cancel" as const,
+    };
+    emit(cancel);
+    emit({ ...cancel, type: "holdEnd" });
     activeId = null;
     stroke = null;
   }
