@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createRng } from "../../src/core/random";
 import {
   SNOW_COUNT,
   dropStays,
@@ -7,6 +8,7 @@ import {
   snowMaxOffset,
   snowRadius,
   snowSpeed,
+  snowSwingForBall,
   snowWinReason,
   stackStraight,
   swingX,
@@ -40,6 +42,28 @@ describe("snowman stacker rules", () => {
 
   it("gets stricter as speed level rises", () => {
     expect(snowMaxOffset(3)).toBeLessThan(snowMaxOffset(1));
+  });
+
+  it("varies phase, direction, and speed from ball to ball", () => {
+    const rng = createRng(8);
+    const balls = Array.from({ length: 5 }, () => snowSwingForBall(1, rng));
+    expect(new Set(balls.map((b) => b.phase.toFixed(4))).size).toBeGreaterThan(1);
+    expect(new Set(balls.map((b) => b.speed.toFixed(4))).size).toBeGreaterThan(1);
+    expect(balls.some((b) => b.direction === 1)).toBe(true);
+    expect(balls.some((b) => b.direction === -1)).toBe(true);
+    for (const ball of balls) {
+      expect(ball.speed).toBeGreaterThan(snowSpeed(1) * 0.89);
+      expect(ball.speed).toBeLessThan(snowSpeed(1) * 1.11);
+    }
+  });
+
+  it("replays the same swing for the same seed", () => {
+    const once = (seed: number) => {
+      const rng = createRng(seed);
+      return [snowSwingForBall(1, rng), snowSwingForBall(1, rng)];
+    };
+    expect(once(3)).toEqual(once(3));
+    expect(once(3)).not.toEqual(once(4));
   });
 
   it("reports why a stack passed or failed, including partial progress", () => {

@@ -23,10 +23,10 @@ import type { TaskFactory } from "../types";
 import {
   CUT_RADIUS,
   cookieFailReason,
-  cookiePathFor,
-  cookieShapeAt,
   cookieShapeCount,
   cookieWinReason,
+  pickCookieShape,
+  placeCookiePath,
   cutPasses,
   cutThreshold,
   pathCoverage,
@@ -356,8 +356,9 @@ export const createCookieCutter: TaskFactory = (ctx) => {
     debris = null;
     samples = [];
     drawing = false;
-    shape = cookieShapeAt(shapeIndex);
-    path = cookiePathFor(shape);
+    shape = pickCookieShape(ctx.rng);
+    path = placeCookiePath(shape, ctx.rng).path;
+    ctx.probe.cookieShape = shape;
     world = path.map((p) => worldPoint(p, DOUGH_Y + 0.01));
     outline = dashedGuide(world);
     group.add(outline);
@@ -465,6 +466,7 @@ export const createCookieCutter: TaskFactory = (ctx) => {
       dough.geometry.dispose();
       (dough.material as MeshLambertMaterial).dispose();
       ctx.probe.cookiePath = null;
+      ctx.probe.cookieShape = null;
     },
   };
 };

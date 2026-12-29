@@ -31,9 +31,12 @@ export function mountDebugOverlay(
       state: play?.state ?? null,
       taskId: play?.taskId ?? null,
       wrapColor: play?.wrapColor ?? null,
+      wrapPlan: play?.wrapPlan ?? null,
       cookiePath: play?.cookiePath ?? null,
+      cookieShape: play?.cookieShape ?? null,
       snowX: play?.snowX ?? 0,
       snowLimit: play?.snowLimit ?? 0,
+      seed: play?.seed ?? null,
     };
     window.__ELF_STATS__ = stats;
     el.textContent =

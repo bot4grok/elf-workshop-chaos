@@ -1,5 +1,6 @@
 import { Scene, PerspectiveCamera } from "three";
 import { describe, expect, it } from "vitest";
+import { createRng } from "../src/core/random";
 import { tasks } from "../src/core/registry";
 import { createStubTask } from "../src/tasks/stub";
 import type { PlayProbe, TaskContext } from "../src/tasks/types";
@@ -8,13 +9,17 @@ function mockCtx(scene: Scene): TaskContext & { result: string | null } {
   const probe: PlayProbe = {
     taskId: null,
     wrapColor: null,
+    wrapPlan: null,
     cookiePath: null,
+    cookieShape: null,
     snowX: 0,
     snowLimit: 0.4,
+    seed: 1,
   };
   const ctx = {
     scene,
     camera: new PerspectiveCamera(),
+    rng: createRng(1),
     result: null as string | null,
     succeed() {
       ctx.result = "success";

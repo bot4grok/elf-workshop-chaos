@@ -1,4 +1,5 @@
 import { Scene } from "three";
+import { parseSeedParam } from "./core/random";
 import { createShell } from "./core/shell";
 import { attachPointer } from "./input/pointer";
 import { createPerformance } from "./render/performance";
@@ -8,7 +9,9 @@ import { createOverlay } from "./ui/overlay";
 
 const canvas = document.querySelector("#game") as HTMLCanvasElement;
 const overlayRoot = document.querySelector("#overlay") as HTMLElement;
-const debugOn = new URLSearchParams(location.search).has("debug");
+const query = new URLSearchParams(location.search);
+const debugOn = query.has("debug");
+const seed = parseSeedParam(location.search);
 
 const renderer = createRenderer(canvas);
 const scene = new Scene();
@@ -34,6 +37,7 @@ shell = createShell({
   camera,
   overlay,
   perf,
+  seed,
   onRendered: () => onRendered?.(),
 });
 

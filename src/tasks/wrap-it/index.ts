@@ -10,12 +10,13 @@ import { aimCamera } from "../../render/aim";
 import type { TaskFactory } from "../types";
 import {
   WRAP_HEX,
-  WRAP_START_X,
-  beltSpeed,
-  nextColor,
+  beltPlaySpeed,
   presentFellOff,
+  wrapColorSequence,
+  wrapCount,
   wrapFailReason,
-  wrapNeeded,
+  wrapSpawnPause,
+  wrapStartX,
   wrapTap,
   wrapWinReason,
   type WrapColor,
@@ -50,14 +51,16 @@ export const createWrapIt: TaskFactory = (ctx) => {
   const ribbon = new Mesh(ribbonGeo, ribbonMat);
   box.add(ribbon);
   ribbon.position.y = 0.08;
-  box.position.set(WRAP_START_X, 1.38, 1.35);
+  box.position.set(-1.6, 1.38, 1.35);
   group.add(box);
 
-  let speed = beltSpeed(1);
-  let needed = wrapNeeded(1);
+  let speed = beltPlaySpeed(1, ctx.rng);
+  let needed = wrapCount(1, ctx.rng);
+  let colors: WrapColor[] = [];
   let color: WrapColor = "red";
   let wrapped = 0;
   let spawnIndex = 0;
+  let spawnWait = 0;
   let reported = false;
   let buttons: HTMLButtonElement[] = [];
   let failKind: "fell" | "color" = "fell";
@@ -69,9 +72,10 @@ export const createWrapIt: TaskFactory = (ctx) => {
   }
 
   function spawn() {
-    setColor(nextColor(spawnIndex));
+    setColor(colors[spawnIndex] ?? "red");
     spawnIndex += 1;
-    box.position.x = WRAP_START_X;
+    box.position.x = wrapStartX(ctx.rng);
+    spawnWait = wrapSpawnPause(ctx.rng);
   }
 
   function finish(ok: boolean) {
@@ -124,18 +128,25 @@ export const createWrapIt: TaskFactory = (ctx) => {
     prompt: "Wrap!",
     start(level: number) {
       reported = false;
-      speed = beltSpeed(level);
-      needed = wrapNeeded(level);
+      speed = beltPlaySpeed(level, ctx.rng);
+      needed = wrapCount(level, ctx.rng);
+      colors = wrapColorSequence(needed, ctx.rng);
       wrapped = 0;
       spawnIndex = 0;
+      spawnWait = 0;
       failKind = "fell";
       ctx.probe.taskId = createWrapIt.id;
+      ctx.probe.wrapPlan = colors.slice();
       spawn();
       ctx.scene.add(group);
       mountButtons();
     },
     update(dt: number) {
       if (reported) return;
+      if (spawnWait > 0) {
+        spawnWait -= dt;
+        return;
+      }
       box.position.x += speed * dt;
       if (presentFellOff(box.position.x)) {
         failKind = "fell";
@@ -157,6 +168,7 @@ export const createWrapIt: TaskFactory = (ctx) => {
       if (ctx.controls) ctx.controls.innerHTML = "";
       buttons = [];
       ctx.probe.wrapColor = null;
+      ctx.probe.wrapPlan = null;
     },
   };
 };
@@ -165,7 +177,7 @@ createWrapIt.id = "wrap-it";
 createWrapIt.tutorial = {
   body(verb) {
     const act = verb === "tap" ? "Tap" : "Click";
-    return `${act} the ribbon that matches the present. Match ${wrapNeeded(1)} before one slides off the belt.`;
+    return `${act} the ribbon that matches the present. Match each one before it slides off the belt.`;
   },
   illustration: `<svg viewBox="0 0 160 72" aria-hidden="true"><rect x="8" y="22" width="34" height="26" rx="2" fill="#b13228"/><rect x="8" y="32" width="34" height="6" fill="#d4a017"/><rect x="21" y="22" width="7" height="26" fill="#d4a017"/><circle cx="70" cy="36" r="12" fill="#b13228" stroke="#fff6e8" stroke-width="2"/><circle cx="102" cy="36" r="12" fill="#1f6b3a" stroke="#fff6e8" stroke-width="2"/><circle cx="134" cy="36" r="12" fill="#d4a017" stroke="#fff6e8" stroke-width="2"/><path d="M78 50c4 8 10 12 14 8" fill="none" stroke="#fff6e8" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="48" r="3.5" fill="#fff6e8"/></svg>`,
 };
