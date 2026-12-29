@@ -8,6 +8,12 @@ import type { createOverlay } from "../ui/overlay";
 import type { createPerformance } from "../render/performance";
 import { createTaskDealer, tasks } from "./registry";
 import { createFsm } from "./fsm";
+import {
+  RESULT_HOLD_MS,
+  buildResultView,
+  isNewBest,
+  type TaskVerdict,
+} from "./results";
 import { addClear } from "./scoring";
 import { createTutorialLog, pointerVerb } from "./tutorials";
 
@@ -41,9 +47,12 @@ export function createShell(opts: {
   let speedLevel = 1;
   let score = 0;
   let completedInRound = 0;
+  let tasksCleared = 0;
+  let peakSpeed = 1;
   let ended = false;
   let lastTime = 0;
   let introTimer = 0;
+  let resultTimer = 0;
   let aspect = 1;
 
   function render() {
@@ -55,6 +64,13 @@ export function createShell(opts: {
     if (introTimer !== 0) {
       window.clearTimeout(introTimer);
       introTimer = 0;
+    }
+  }
+
+  function clearResultTimer() {
+    if (resultTimer !== 0) {
+      window.clearTimeout(resultTimer);
+      resultTimer = 0;
     }
   }
 
@@ -77,8 +93,8 @@ export function createShell(opts: {
     task = factory({
       scene,
       camera,
-      succeed: () => endTask(true),
-      fail: () => endTask(false),
+      succeed: (headline, reason) => endTask({ ok: true, headline, reason }),
+      fail: (headline, reason) => endTask({ ok: false, headline, reason }),
       playSfx: (name) => sfx.play(name),
       controls: overlay.controls,
       probe,
@@ -107,25 +123,69 @@ export function createShell(opts: {
     }, INTRO_MS);
   }
 
-  function endTask(success: boolean) {
+  function endTask(verdict: TaskVerdict) {
     if (ended || fsm.getState() !== "playing") return;
     ended = true;
     perf.stopLoop();
-    if (success) score = addClear(score, speedLevel);
-    else lives -= 1;
+    const playedSpeed = speedLevel;
+    if (verdict.ok) {
+      score = addClear(score, playedSpeed);
+      tasksCleared += 1;
+    } else {
+      lives -= 1;
+    }
     completedInRound += 1;
+    let speedUp = false;
     if (completedInRound >= tasks.length) {
       speedLevel += 1;
       completedInRound = 0;
+      speedUp = true;
     }
+    peakSpeed = Math.max(peakSpeed, playedSpeed, speedLevel);
     disposeTask();
     fsm.send({ type: "TASK_ENDED" });
-    overlay.showResult(success, score);
+    overlay.showResult(
+      buildResultView({
+        verdict,
+        playedSpeed,
+        lives,
+        displaySpeed: speedLevel,
+        speedUp,
+      }),
+    );
     render();
+    resultTimer = window.setTimeout(() => {
+      resultTimer = 0;
+      continueFromResult();
+    }, RESULT_HOLD_MS);
+  }
+
+  function continueFromResult() {
+    if (fsm.getState() !== "result") return;
+    clearResultTimer();
+    if (lives <= 0) {
+      const previous = loadHighScore();
+      const best = saveHighScore(score);
+      sfx.play("over");
+      fsm.send({ type: "GAME_OVER" });
+      titleAim(camera, aspect);
+      overlay.showGameOver({
+        score,
+        best,
+        newBest: isNewBest(score, previous),
+        tasksCleared,
+        peakSpeed,
+      });
+      render();
+      return;
+    }
+    fsm.send({ type: "NEXT" });
+    beginIntro();
   }
 
   function goTitle() {
     clearIntroTimer();
+    clearResultTimer();
     disposeTask();
     titleAim(camera, aspect);
     overlay.showTitle(loadHighScore());
@@ -162,6 +222,8 @@ export function createShell(opts: {
       speedLevel = 1;
       score = 0;
       completedInRound = 0;
+      tasksCleared = 0;
+      peakSpeed = 1;
       tutorials.reset();
       fsm.send({ type: "START" });
       beginIntro();
@@ -190,18 +252,7 @@ export function createShell(opts: {
       perf.startLoop();
     },
     continueResult() {
-      if (fsm.getState() !== "result") return;
-      if (lives <= 0) {
-        const best = saveHighScore(score);
-        sfx.play("over");
-        fsm.send({ type: "GAME_OVER" });
-        titleAim(camera, aspect);
-        overlay.showGameOver(score, best);
-        render();
-        return;
-      }
-      fsm.send({ type: "NEXT" });
-      beginIntro();
+      continueFromResult();
     },
     restart() {
       if (fsm.getState() !== "gameOver") return;

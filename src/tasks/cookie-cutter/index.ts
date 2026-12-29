@@ -22,11 +22,15 @@ import { aimCamera } from "../../render/aim";
 import type { TaskFactory } from "../types";
 import {
   CUT_RADIUS,
+  cookieFailReason,
+  cookiePathFor,
+  cookieShapeAt,
+  cookieShapeCount,
+  cookieWinReason,
   cutPasses,
   cutThreshold,
   pathCoverage,
-  starPath,
-  treePath,
+  type CookieShape,
   type Point,
 } from "./rules";
 
@@ -314,6 +318,10 @@ export const createCookieCutter: TaskFactory = (ctx) => {
   let emitted = false;
   let feedbackT = 0;
   let threshold = cutThreshold(1);
+  let needed = cookieShapeCount(1);
+  let shapeIndex = 0;
+  let shape: CookieShape = "star";
+  let cutDone: CookieShape[] = [];
 
   function hitPlane(nx: number, ny: number): Point | null {
     ndc.set(nx, ny);
@@ -337,6 +345,25 @@ export const createCookieCutter: TaskFactory = (ctx) => {
     });
   }
 
+  function loadShape() {
+    drop(outline);
+    drop(trace);
+    drop(cookie);
+    drop(debris);
+    outline = null;
+    trace = null;
+    cookie = null;
+    debris = null;
+    samples = [];
+    drawing = false;
+    shape = cookieShapeAt(shapeIndex);
+    path = cookiePathFor(shape);
+    world = path.map((p) => worldPoint(p, DOUGH_Y + 0.01));
+    outline = dashedGuide(world);
+    group.add(outline);
+    publishPath();
+  }
+
   function finish(ok: boolean) {
     if (outcome !== null) return;
     outcome = ok;
@@ -345,6 +372,7 @@ export const createCookieCutter: TaskFactory = (ctx) => {
     if (ok) {
       drop(trace);
       trace = null;
+      cutDone.push(shape);
       const body = cookieSolid(path, DOUGH_Y - 0.08, GOLDEN, GOLDEN_DARK);
       const dots = sprinkles(path);
       cookie = new Group();
@@ -371,14 +399,13 @@ export const createCookieCutter: TaskFactory = (ctx) => {
       feedbackT = 0;
       drawing = false;
       samples = [];
+      cutDone = [];
+      shapeIndex = 0;
+      needed = cookieShapeCount(level);
       threshold = cutThreshold(level);
-      path = level % 2 === 0 ? treePath(0, 0) : starPath(0, 0);
-      world = path.map((p) => worldPoint(p, DOUGH_Y + 0.01));
-      outline = dashedGuide(world);
-      group.add(outline);
-      ctx.scene.add(group);
       ctx.probe.taskId = createCookieCutter.id;
-      publishPath();
+      loadShape();
+      ctx.scene.add(group);
     },
     update(dt: number) {
       if (outcome === null || emitted) return;
@@ -390,11 +417,21 @@ export const createCookieCutter: TaskFactory = (ctx) => {
         debris.position.y = feedbackT * 0.4;
         debris.rotation.y = feedbackT * 0.8;
       }
-      if (feedbackT >= 0.5) {
+      if (feedbackT < 0.5) return;
+      if (!outcome) {
         emitted = true;
-        if (outcome) ctx.succeed();
-        else ctx.fail();
+        ctx.fail("Missed!", cookieFailReason(cutDone, shape));
+        return;
       }
+      if (cutDone.length >= needed) {
+        emitted = true;
+        ctx.succeed("Cut!", cookieWinReason(cutDone));
+        return;
+      }
+      outcome = null;
+      feedbackT = 0;
+      shapeIndex += 1;
+      loadShape();
     },
     onPointer(e) {
       if (outcome !== null) return;
@@ -436,7 +473,7 @@ createCookieCutter.id = "cookie-cutter";
 createCookieCutter.tutorial = {
   body(verb) {
     const act = verb === "tap" ? "Hold and drag" : "Drag";
-    return `${act} along the dashed outline in the dough. Cover enough of it to cut the cookie, or you fail.`;
+    return `${act} along the dashed outline in the dough. Cut both shapes, one after the other.`;
   },
   illustration: `<svg viewBox="0 0 160 72" aria-hidden="true"><rect x="18" y="14" width="124" height="48" rx="10" fill="#e8c48a"/><polygon points="80,20 88,36 106,38 92,48 96,64 80,54 64,64 68,48 54,38 72,36" fill="none" stroke="#b88958" stroke-width="3" stroke-dasharray="6 5" stroke-linejoin="round"/><path d="M70 36c16-6 32 8 24 22" fill="none" stroke="#5c3820" stroke-width="3" stroke-linecap="round"/></svg>`,
 };

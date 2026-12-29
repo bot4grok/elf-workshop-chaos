@@ -25,8 +25,8 @@ export interface TaskModule {
 export interface TaskContext {
   scene: Scene;
   camera: Camera;
-  succeed(): void;
-  fail(): void;
+  succeed(headline: string, reason: string): void;
+  fail(headline: string, reason: string): void;
   playSfx(name: SfxName): void;
   controls: HTMLElement | null;
   probe: PlayProbe;

@@ -11,8 +11,8 @@ export const createStubTask: TaskFactory = (ctx) => {
   function finish(ok: boolean) {
     if (reported) return;
     reported = true;
-    if (ok) ctx.succeed();
-    else ctx.fail();
+    if (ok) ctx.succeed("Tapped!", "You tapped the spinning box.");
+    else ctx.fail("Missed!", "The box spun away.");
   }
 
   return {

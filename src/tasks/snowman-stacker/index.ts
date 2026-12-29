@@ -9,11 +9,14 @@ import {
 import { aimCamera } from "../../render/aim";
 import type { TaskFactory } from "../types";
 import {
-  SNOW_COUNT,
   dropStays,
   snowAmplitude,
+  snowCount,
+  snowFailReason,
   snowMaxOffset,
+  snowRadius,
   snowSpeed,
+  snowWinReason,
   stackStraight,
   swingX,
 } from "./rules";
@@ -23,23 +26,23 @@ const STAGE_Z = 4.2;
 function frame(camera: Camera, aspect: number) {
   aimCamera(camera as PerspectiveCamera, aspect, {
     px: 0,
-    py: 1.35,
-    pz: 10.4,
+    py: 1.7,
+    pz: 11.6,
     tx: 0,
-    ty: 0.5,
+    ty: 1.0,
     tz: STAGE_Z,
     fov: 48,
-    portraitFov: 54,
+    portraitFov: 58,
   });
 }
 
-function radiusFor(index: number): number {
-  return 0.55 - index * 0.1;
+function radiusFor(index: number, count: number): number {
+  return snowRadius(index, count);
 }
 
-function yFor(index: number): number {
-  let y = radiusFor(0);
-  for (let i = 1; i <= index; i++) y += radiusFor(i - 1) + radiusFor(i);
+function yFor(index: number, count: number): number {
+  let y = radiusFor(0, count);
+  for (let i = 1; i <= index; i++) y += radiusFor(i - 1, count) + radiusFor(i, count);
   return y;
 }
 
@@ -64,7 +67,9 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
   let dropY = 0;
   let dropV = 0;
   let nextIndex = 0;
+  let needed = snowCount(1);
   let reported = false;
+  let failKind: "offset" | "lean" = "offset";
   let amp = snowAmplitude();
   let speed = snowSpeed(1);
   let limit = snowMaxOffset(1);
@@ -73,23 +78,24 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
     if (reported) return;
     reported = true;
     ctx.playSfx(ok ? "ok" : "fail");
-    if (ok) ctx.succeed();
-    else ctx.fail();
+    if (ok) ctx.succeed("Stacked!", snowWinReason(needed));
+    else ctx.fail("Missed!", snowFailReason(stackedX.length, needed, failKind));
   }
 
   function placeHang() {
-    const r = radiusFor(nextIndex);
+    const r = radiusFor(nextIndex, needed);
     hanging.scale.setScalar(r);
-    hanging.position.y = yFor(nextIndex) + 0.22;
+    hanging.position.y = yFor(nextIndex, needed) + 0.22;
     hanging.visible = true;
   }
 
   function land() {
-    const r = radiusFor(nextIndex);
-    const y = yFor(nextIndex);
+    const r = radiusFor(nextIndex, needed);
+    const y = yFor(nextIndex, needed);
     const offset = nextIndex === 0 ? dropX : dropX - stackedX[stackedX.length - 1];
     if (nextIndex > 0 && !dropStays(offset, limit)) {
       hanging.position.set(dropX, y, STAGE_Z);
+      failKind = "offset";
       finish(false);
       return;
     }
@@ -101,8 +107,10 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
     stackedX.push(dropX);
     nextIndex += 1;
     dropping = false;
-    if (nextIndex >= SNOW_COUNT) {
-      finish(stackStraight(stackedX, limit * 1.15));
+    if (nextIndex >= needed) {
+      const straight = stackStraight(stackedX, limit * 1.15);
+      failKind = "lean";
+      finish(straight);
       hanging.visible = false;
       return;
     }
@@ -117,6 +125,7 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
       reported = false;
       amp = snowAmplitude();
       speed = snowSpeed(level);
+      needed = snowCount(level);
       limit = snowMaxOffset(level);
       t = 0;
       dropping = false;
@@ -140,7 +149,7 @@ export const createSnowmanStacker: TaskFactory = (ctx) => {
       hanging.position.x = dropX;
       hanging.position.y = dropY;
       hanging.position.z = STAGE_Z;
-      if (dropY <= yFor(nextIndex)) land();
+      if (dropY <= yFor(nextIndex, needed)) land();
     },
     onPointer(e) {
       if (reported || dropping || e.phase !== "down") return;
@@ -169,7 +178,7 @@ createSnowmanStacker.id = "snowman-stacker";
 createSnowmanStacker.tutorial = {
   body(verb) {
     const act = verb === "tap" ? "Tap" : "Click";
-    return `${act} when the swinging snowball is over the stack. Three straight balls win; a crooked drop fails.`;
+    return `${act} when the swinging snowball is over the stack. ${snowCount(1)} straight balls win; a crooked drop fails.`;
   },
   illustration: `<svg viewBox="0 0 160 72" aria-hidden="true"><circle cx="70" cy="60" r="14" fill="#eef3f8"/><circle cx="70" cy="40" r="11" fill="#eef3f8"/><circle cx="118" cy="18" r="9" fill="#f7fbff"/><path d="M118 28v20" stroke="#fff6e8" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/><circle cx="132" cy="32" r="4" fill="#fff6e8"/><path d="M132 38c2 7 6 10 9 6" fill="none" stroke="#fff6e8" stroke-width="3" stroke-linecap="round"/></svg>`,
 };

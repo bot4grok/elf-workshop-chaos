@@ -1,3 +1,16 @@
+import {
+  formatBest,
+  formatCleared,
+  formatLives,
+  formatPeakSpeed,
+  formatScore,
+  formatScoreDelta,
+  formatSpeed,
+  speedHint,
+  type ResultView,
+  type RunSummary,
+} from "../core/results";
+
 export type OverlayHandlers = {
   onStart: () => void;
   onGo: () => void;
@@ -37,14 +50,27 @@ export function createOverlay(root: HTMLElement, handlers: OverlayHandlers) {
       <button class="btn" type="button" data-action="resume">Resume</button>
     </section>
     <section class="screen interactive" data-screen="result">
-      <p class="result-title" data-result-title>Nice!</p>
-      <p class="high-score" data-result-score></p>
-      <button class="btn" type="button" data-action="continue">Continue</button>
+      <article class="result-card">
+        <h1 data-result-title>Wrapped!</h1>
+        <p data-result-reason></p>
+        <p class="result-stats">
+          <span data-result-delta>+1</span>
+          <span data-result-lives>Lives 3</span>
+          <span data-result-speed>Speed 1</span>
+        </p>
+        <p class="result-hint" data-result-hint hidden></p>
+        <p class="result-tap">Tap to continue</p>
+      </article>
     </section>
     <section class="screen interactive" data-screen="gameover">
-      <h1>Game Over</h1>
-      <p class="high-score" data-final-score></p>
-      <button class="btn" type="button" data-action="restart">Play again</button>
+      <article class="result-card">
+        <h1>Game Over</h1>
+        <p data-go-score></p>
+        <p data-go-best></p>
+        <p data-go-clears></p>
+        <p data-go-speed></p>
+        <button class="btn" type="button" data-action="restart">Play again</button>
+      </article>
     </section>
   `;
 
@@ -66,8 +92,15 @@ export function createOverlay(root: HTMLElement, handlers: OverlayHandlers) {
   const livesEl = root.querySelector("[data-lives]") as HTMLElement;
   const scoreEl = root.querySelector("[data-score]") as HTMLElement;
   const resultTitle = root.querySelector("[data-result-title]") as HTMLElement;
-  const resultScore = root.querySelector("[data-result-score]") as HTMLElement;
-  const finalScore = root.querySelector("[data-final-score]") as HTMLElement;
+  const resultReason = root.querySelector("[data-result-reason]") as HTMLElement;
+  const resultDelta = root.querySelector("[data-result-delta]") as HTMLElement;
+  const resultLives = root.querySelector("[data-result-lives]") as HTMLElement;
+  const resultSpeed = root.querySelector("[data-result-speed]") as HTMLElement;
+  const resultHint = root.querySelector("[data-result-hint]") as HTMLElement;
+  const goScore = root.querySelector("[data-go-score]") as HTMLElement;
+  const goBest = root.querySelector("[data-go-best]") as HTMLElement;
+  const goClears = root.querySelector("[data-go-clears]") as HTMLElement;
+  const goSpeed = root.querySelector("[data-go-speed]") as HTMLElement;
 
   function show(name: keyof typeof screens | "playing") {
     for (const screen of Object.values(screens)) screen.classList.remove("active");
@@ -80,7 +113,7 @@ export function createOverlay(root: HTMLElement, handlers: OverlayHandlers) {
   root.querySelector('[data-action="go"]')!.addEventListener("click", handlers.onGo);
   root.querySelector('[data-action="pause"]')!.addEventListener("click", handlers.onPause);
   root.querySelector('[data-action="resume"]')!.addEventListener("click", handlers.onResume);
-  root.querySelector('[data-action="continue"]')!.addEventListener("click", handlers.onContinue);
+  screens.result.addEventListener("click", handlers.onContinue);
   root.querySelector('[data-action="restart"]')!.addEventListener("click", handlers.onRestart);
 
   return {
@@ -107,13 +140,22 @@ export function createOverlay(root: HTMLElement, handlers: OverlayHandlers) {
     showPaused() {
       show("paused");
     },
-    showResult(success: boolean, score: number) {
-      resultTitle.textContent = success ? "Nice!" : "Oops!";
-      resultScore.textContent = `Score ${score}`;
+    showResult(view: ResultView) {
+      resultTitle.textContent = view.headline;
+      resultReason.textContent = view.reason;
+      resultDelta.textContent = formatScoreDelta(view.scoreDelta);
+      resultLives.textContent = formatLives(view.lives);
+      resultSpeed.textContent = formatSpeed(view.speedLevel);
+      const hint = speedHint(view.speedUp);
+      resultHint.textContent = hint;
+      resultHint.hidden = hint.length === 0;
       show("result");
     },
-    showGameOver(score: number, highScore: number) {
-      finalScore.textContent = `Score ${score} · Best ${highScore}`;
+    showGameOver(summary: RunSummary) {
+      goScore.textContent = formatScore(summary.score);
+      goBest.textContent = formatBest(summary.best, summary.newBest);
+      goClears.textContent = formatCleared(summary.tasksCleared);
+      goSpeed.textContent = formatPeakSpeed(summary.peakSpeed);
       show("gameover");
     },
   };

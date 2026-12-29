@@ -1,4 +1,12 @@
-export const SNOW_COUNT = 3;
+export const SNOW_COUNT = 5;
+export const SNOW_SPEED_BASE = 1.55;
+export const SNOW_SPEED_RAMP = 0.28;
+export const SNOW_OFFSET_BASE = 0.4;
+
+export function snowCount(difficulty: number): number {
+  void difficulty;
+  return SNOW_COUNT;
+}
 
 export function swingX(time: number, amplitude: number, speed: number): number {
   return amplitude * Math.sin(time * speed);
@@ -18,9 +26,32 @@ export function snowAmplitude(): number {
 }
 
 export function snowSpeed(difficulty: number): number {
-  return 1.55 + (difficulty - 1) * 0.28;
+  return SNOW_SPEED_BASE + (difficulty - 1) * SNOW_SPEED_RAMP;
 }
 
 export function snowMaxOffset(difficulty: number): number {
-  return Math.max(0.16, 0.4 - (difficulty - 1) * 0.045);
+  return Math.max(0.16, SNOW_OFFSET_BASE - (difficulty - 1) * 0.045);
+}
+
+export function snowRadius(index: number, count: number): number {
+  const base = 0.5;
+  const top = 0.2;
+  if (count <= 1) return base;
+  return base - ((base - top) * index) / (count - 1);
+}
+
+export function snowWinReason(needed: number): string {
+  return `You stacked all ${needed} balls.`;
+}
+
+export function snowFailReason(
+  stacked: number,
+  needed: number,
+  kind: "offset" | "lean",
+): string {
+  if (stacked === 0) return "The snowman toppled: ball landed too far off center.";
+  if (kind === "lean") {
+    return `${stacked} of ${needed} balls stacked, then the snowman leaned too far.`;
+  }
+  return `${stacked} of ${needed} balls stacked, then the next landed too far off center.`;
 }
