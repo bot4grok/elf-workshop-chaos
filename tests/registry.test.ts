@@ -14,6 +14,9 @@ function mockCtx(scene: Scene): TaskContext & { result: string | null } {
     cookieShape: null,
     snowX: 0,
     snowLimit: 0.4,
+    santaX: 0,
+    chimneyX: 0,
+    chimneyOpen: 0,
     seed: 1,
   };
   const ctx = {
@@ -35,8 +38,9 @@ function mockCtx(scene: Scene): TaskContext & { result: string | null } {
 }
 
 describe("task registry", () => {
-  it("registers the three MVP tasks", () => {
+  it("registers the live tasks including Chimney!", () => {
     expect(tasks.map((t) => t.id).sort()).toEqual([
+      "chimney-drop",
       "cookie-cutter",
       "snowman-stacker",
       "wrap-it",
@@ -71,7 +75,21 @@ describe("task registry", () => {
     const task = extra[extra.length - 1](ctx);
     expect(task.id).toBe("stub");
     task.start(1);
-    task.onPointer({ phase: "down", x: 0, y: 0, nx: 0, ny: 0, pointerId: 1 });
+    task.onPointer({
+      type: "down",
+      phase: "down",
+      x: 0,
+      y: 0,
+      nx: 0,
+      ny: 0,
+      startX: 0,
+      startY: 0,
+      time: 0,
+      duration: 0,
+      vx: 0,
+      vy: 0,
+      pointerId: 1,
+    });
     expect(ctx.result).toBe("success");
     task.dispose();
   });

@@ -1,3 +1,9 @@
+export const ROUND_CAP = 5;
+
+export function roundPickCount(total: number, cap = ROUND_CAP): number {
+  return total > cap ? cap : total;
+}
+
 export function shuffleRound<T extends { id: string }>(
   items: T[],
   lastId: string | null,
@@ -8,6 +14,8 @@ export function shuffleRound<T extends { id: string }>(
     const j = Math.floor(rand() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
+  const size = roundPickCount(copy.length);
+  if (copy.length > size) copy.length = size;
   if (lastId !== null && copy.length > 1 && copy[0].id === lastId) {
     const swap = copy.findIndex((item, index) => index > 0 && item.id !== lastId);
     if (swap > 0) [copy[0], copy[swap]] = [copy[swap], copy[0]];

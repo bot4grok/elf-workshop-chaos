@@ -46,6 +46,9 @@ export function createShell(opts: {
     cookieShape: null,
     snowX: 0,
     snowLimit: 0.4,
+    santaX: 0,
+    chimneyX: 0,
+    chimneyOpen: 0,
     seed: null,
   };
   let task: TaskModule | null = null;

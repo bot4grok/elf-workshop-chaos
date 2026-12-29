@@ -17,6 +17,9 @@ interface Window {
     cookieShape?: string | null;
     snowX?: number;
     snowLimit?: number;
+    santaX?: number;
+    chimneyX?: number;
+    chimneyOpen?: number;
     seed?: number | null;
   };
 }
