@@ -174,9 +174,9 @@ function present(
 }
 
 export function createWorkshop(scene: Scene) {
-  const camera = new PerspectiveCamera(50, 1, 0.1, 40);
-  camera.position.set(0, 2.85, 7.6);
-  camera.lookAt(0, 1.2, -0.2);
+  const camera = new PerspectiveCamera(50, 1, 0.1, 50);
+  camera.position.set(0, 3.45, 11.6);
+  camera.lookAt(0, 1.45, -0.7);
 
   const hemi = new HemisphereLight(0xfff1d6, 0x2a1a38, 0.95);
   const sun = new DirectionalLight(0xffe4b0, 0.65);
@@ -186,21 +186,21 @@ export function createWorkshop(scene: Scene) {
   const lit: Bucket = [];
   const unlit: Bucket = [];
 
-  box(lit, 14, 0.2, 14, 0, -0.1, 0, FLOOR);
-  box(lit, 14, 10, 0.25, 0, 5, -6.1, WALL);
-  box(lit, 0.25, 10, 12.2, -7, 5, -0.1, WALL);
-  box(lit, 0.25, 10, 12.2, 7, 5, -0.1, WALL);
-  box(lit, 16, 0.2, 16, 0, 10, 0, WOOD_DARK);
+  box(lit, 28, 0.2, 36, 0, -0.1, 6, FLOOR);
+  box(lit, 28, 16, 0.25, 0, 8, -8.1, WALL);
+  box(lit, 0.25, 16, 28, -14, 8, 4, WALL);
+  box(lit, 0.25, 16, 28, 14, 8, 4, WALL);
+  box(lit, 32, 0.2, 40, 0, 16, 6, WOOD_DARK);
 
   box(lit, 3.4, 2.4, 0.12, -3.2, 3.1, -5.96, WOOD_DARK);
   box(unlit, 2.8, 1.9, 0.06, -3.2, 3.1, -5.88, NIGHT);
   box(lit, 0.12, 1.9, 0.08, -3.2, 3.1, -5.84, WOOD);
   box(lit, 2.8, 0.12, 0.08, -3.2, 3.1, -5.84, WOOD);
 
-  box(lit, 1.8, 1.6, 0.7, 3.7, 0.8, -5.55, BRICK);
-  box(lit, 2.2, 0.22, 0.9, 3.7, 1.7, -5.5, BRICK);
-  box(unlit, 0.9, 0.9, 0.2, 3.7, 0.7, -5.15, FIRE);
-  box(lit, 0.18, 2.2, 0.18, 3.7, 3.0, -5.55, BRICK);
+  box(lit, 1.8, 1.6, 0.7, 2.55, 0.8, -5.55, BRICK);
+  box(lit, 2.2, 0.22, 0.9, 2.55, 1.7, -5.5, BRICK);
+  box(unlit, 0.9, 0.9, 0.2, 2.55, 0.7, -5.15, FIRE);
+  box(lit, 0.18, 2.2, 0.18, 2.55, 3.0, -5.55, BRICK);
 
   box(lit, 4.2, 0.12, 0.5, 0.4, 2.35, -5.7, WOOD);
   box(lit, 4.2, 0.12, 0.5, 0.4, 1.55, -5.7, WOOD);
@@ -223,20 +223,20 @@ export function createWorkshop(scene: Scene) {
   cyl(lit, 0.12, 0.16, 0.18, 0.45, 1.12, 1.15, 0xc36b2a, 6);
   cyl(lit, 0.12, 0.16, 0.18, 0.75, 1.12, 1.35, 0xc36b2a, 6);
 
-  cyl(lit, 0.16, 0.2, 0.7, -3.7, 0.35, -2.4, WOOD_DARK, 6);
-  cone(lit, 1.15, 1.3, -3.7, 1.15, -2.4, GREEN_DARK);
-  cone(lit, 0.9, 1.15, -3.7, 1.9, -2.4, GREEN);
-  cone(lit, 0.6, 1.0, -3.7, 2.6, -2.4, GREEN);
-  cone(unlit, 0.16, 0.28, -3.7, 3.18, -2.4, GOLD, 5);
-  sphere(lit, 0.08, -3.2, 1.35, -2.15, RED);
-  sphere(lit, 0.08, -4.15, 1.5, -2.55, GOLD);
-  sphere(lit, 0.08, -3.45, 2.05, -2.05, CREAM);
-  sphere(lit, 0.08, -4.0, 2.2, -2.7, RED);
-  sphere(lit, 0.07, -3.35, 2.7, -2.2, GOLD);
-  present(lit, -4.45, 0.18, -1.7, 0.46, 0.36, 0.4, RED);
-  present(lit, -3.85, 0.16, -1.35, 0.38, 0.32, 0.34, GREEN);
-  present(lit, -3.2, 0.14, -1.7, 0.34, 0.28, 0.3, 0x2b5c8a);
-  box(unlit, 1.6, 0.02, 1.6, -3.7, 0.015, -2.3, SHADOW);
+  cyl(lit, 0.16, 0.2, 0.7, -2.45, 0.35, -1.55, WOOD_DARK, 6);
+  cone(lit, 1.15, 1.3, -2.45, 1.15, -1.55, GREEN_DARK);
+  cone(lit, 0.9, 1.15, -2.45, 1.9, -1.55, GREEN);
+  cone(lit, 0.6, 1.0, -2.45, 2.6, -1.55, GREEN);
+  cone(unlit, 0.16, 0.28, -2.45, 3.18, -1.55, GOLD, 5);
+  sphere(lit, 0.08, -1.95, 1.35, -1.3, RED);
+  sphere(lit, 0.08, -2.9, 1.5, -1.7, GOLD);
+  sphere(lit, 0.08, -2.2, 2.05, -1.2, CREAM);
+  sphere(lit, 0.08, -2.75, 2.2, -1.85, RED);
+  sphere(lit, 0.07, -2.1, 2.7, -1.35, GOLD);
+  present(lit, -3.2, 0.18, -0.85, 0.46, 0.36, 0.4, RED);
+  present(lit, -2.6, 0.16, -0.5, 0.38, 0.32, 0.34, GREEN);
+  present(lit, -1.95, 0.14, -0.85, 0.34, 0.28, 0.3, 0x2b5c8a);
+  box(unlit, 1.6, 0.02, 1.6, -2.45, 0.015, -1.45, SHADOW);
 
   const litGeo = merge(lit);
   const unlitGeo = merge(unlit);

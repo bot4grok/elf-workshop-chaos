@@ -1,7 +1,15 @@
 import type { Camera, Scene } from "three";
 import type { PointerInput } from "../input/pointer";
 
-export type SfxName = "ok" | "fail" | "drop";
+export type SfxName = "ok" | "fail" | "drop" | "over";
+
+export type PlayProbe = {
+  taskId: string | null;
+  wrapColor: string | null;
+  cookiePath: { x: number; y: number }[] | null;
+  snowX: number;
+  snowLimit: number;
+};
 
 export interface TaskModule {
   readonly id: string;
@@ -9,6 +17,7 @@ export interface TaskModule {
   start(difficulty: number): void;
   update(dt: number): void;
   onPointer(e: PointerInput): void;
+  reframe?(aspect: number): void;
   dispose(): void;
 }
 
@@ -18,6 +27,8 @@ export interface TaskContext {
   succeed(): void;
   fail(): void;
   playSfx(name: SfxName): void;
+  controls: HTMLElement | null;
+  probe: PlayProbe;
 }
 
-export type TaskFactory = (ctx: TaskContext) => TaskModule;
+export type TaskFactory = ((ctx: TaskContext) => TaskModule) & { id: string };

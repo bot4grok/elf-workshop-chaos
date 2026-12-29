@@ -65,7 +65,7 @@ body {
   right: 0;
   display: none;
   justify-content: space-between;
-  padding: 0.75rem 1rem;
+  padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
   pointer-events: none;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 2px #1a1020;
@@ -73,6 +73,46 @@ body {
 
 .hud.active {
   display: flex;
+}
+
+.btn-pause {
+  min-width: 4.5rem;
+  min-height: 3rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 1rem;
+  pointer-events: auto;
+}
+
+.play-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: none;
+  justify-content: center;
+  padding: 0.6rem 1rem calc(0.8rem + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.play-controls.active {
+  display: flex;
+}
+
+.ribbons {
+  display: flex;
+  gap: 1rem;
+  pointer-events: auto;
+}
+
+.ribbon {
+  width: 64px;
+  height: 64px;
+  min-width: 48px;
+  min-height: 48px;
+  border: 3px solid #fff6e8;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: pointer;
 }
 
 h1 {

@@ -1,9 +1,17 @@
 import { Scene, PerspectiveCamera } from "three";
 import { describe, expect, it } from "vitest";
-import { pickTask, tasks } from "../src/core/registry";
-import type { TaskContext } from "../src/tasks/types";
+import { tasks } from "../src/core/registry";
+import { createStubTask } from "../src/tasks/stub";
+import type { PlayProbe, TaskContext } from "../src/tasks/types";
 
 function mockCtx(scene: Scene): TaskContext & { result: string | null } {
+  const probe: PlayProbe = {
+    taskId: null,
+    wrapColor: null,
+    cookiePath: null,
+    snowX: 0,
+    snowLimit: 0.4,
+  };
   const ctx = {
     scene,
     camera: new PerspectiveCamera(),
@@ -15,19 +23,25 @@ function mockCtx(scene: Scene): TaskContext & { result: string | null } {
       ctx.result = "fail";
     },
     playSfx() {},
+    controls: null,
+    probe,
   };
   return ctx;
 }
 
 describe("task registry", () => {
-  it("holds at least one task factory so the shell can start a run", () => {
-    expect(tasks.length).toBeGreaterThan(0);
+  it("registers the three MVP tasks", () => {
+    expect(tasks.map((t) => t.id).sort()).toEqual([
+      "cookie-cutter",
+      "snowman-stacker",
+      "wrap-it",
+    ]);
   });
 
   it("lets a registered task be created without the shell knowing its type", () => {
     const scene = new Scene();
     const ctx = mockCtx(scene);
-    const task = pickTask(0)(ctx);
+    const task = tasks[0](ctx);
     expect(task.id).toBeTruthy();
     expect(task.prompt).toBeTruthy();
     const before = scene.children.length;
@@ -37,12 +51,14 @@ describe("task registry", () => {
     expect(scene.children.length).toBe(before);
   });
 
-  it("reports success once when the stub is tapped", () => {
+  it("keeps a stub only as a fourth-task proof, not in the live list", () => {
+    expect(tasks.some((t) => t.id === "stub")).toBe(false);
+    const extra = [...tasks, createStubTask];
     const scene = new Scene();
     const ctx = mockCtx(scene);
-    const task = pickTask(0)(ctx);
+    const task = extra[extra.length - 1](ctx);
+    expect(task.id).toBe("stub");
     task.start(1);
-    task.onPointer({ phase: "down", x: 0, y: 0, nx: 0, ny: 0, pointerId: 1 });
     task.onPointer({ phase: "down", x: 0, y: 0, nx: 0, ny: 0, pointerId: 1 });
     expect(ctx.result).toBe("success");
     task.dispose();
