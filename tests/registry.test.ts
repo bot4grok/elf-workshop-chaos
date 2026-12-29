@@ -22,6 +22,11 @@ function mockCtx(scene: Scene): TaskContext & { result: string | null } {
     popPopped: 0,
     popHits: 0,
     popLive: 0,
+    sortNx: 0,
+    sortNy: 0,
+    sortSorted: 0,
+    sortLive: 0,
+    sortKind: null,
     seed: 1,
   };
   const ctx = {
@@ -43,10 +48,11 @@ function mockCtx(scene: Scene): TaskContext & { result: string | null } {
 }
 
 describe("task registry", () => {
-  it("registers the live tasks including Chimney! and Pop!", () => {
+  it("registers the live tasks including Chimney!, Pop!, and Sort!", () => {
     expect(tasks.map((t) => t.id).sort()).toEqual([
       "chimney-drop",
       "cookie-cutter",
+      "present-sort",
       "snowman-stacker",
       "window-pop",
       "wrap-it",

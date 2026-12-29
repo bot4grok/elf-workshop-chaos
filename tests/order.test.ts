@@ -19,10 +19,14 @@ describe("task order", () => {
     expect(roundPickCount(7)).toBe(5);
   });
 
-  it("puts every registered task in a round exactly once", () => {
+  it("puts every registered task in a round exactly once when 5 or fewer, else draws 5", () => {
     const round = shuffleRound(tasks, null, seq(3));
-    expect(round.map((t) => t.id).sort()).toEqual(tasks.map((t) => t.id).sort());
-    expect(new Set(round.map((t) => t.id)).size).toBe(tasks.length);
+    const size = roundPickCount(tasks.length);
+    expect(round).toHaveLength(size);
+    expect(new Set(round.map((t) => t.id)).size).toBe(size);
+    if (tasks.length <= 5) {
+      expect(round.map((t) => t.id).sort()).toEqual(tasks.map((t) => t.id).sort());
+    }
   });
 
   it("never starts a round with the previous round's last task", () => {
@@ -39,7 +43,9 @@ describe("task order", () => {
     const ids: string[] = [];
     for (let i = 0; i < tasks.length * 4; i++) ids.push(dealer.next().id);
     for (let i = 1; i < ids.length; i++) expect(ids[i]).not.toBe(ids[i - 1]);
-    expect(ids.slice(0, tasks.length).sort()).toEqual(tasks.map((t) => t.id).sort());
+    expect(new Set(ids.slice(0, roundPickCount(tasks.length))).size).toBe(
+      roundPickCount(tasks.length),
+    );
   });
 
   it("lets an extra factory join the list without shell changes", () => {

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { TAP_MAX_PX, isTapMove } from "../src/input/pointer";
+import {
+  SWIPE_MAX_MS,
+  TAP_MAX_PX,
+  isSwipe,
+  isTapMove,
+  swipeDirection,
+} from "../src/input/pointer";
 
 describe("shared pointer gestures", () => {
   it("treats a short release as a tap", () => {
@@ -11,5 +17,15 @@ describe("shared pointer gestures", () => {
   it("does not treat a longer move as a tap", () => {
     expect(isTapMove(TAP_MAX_PX + 1, 0)).toBe(false);
     expect(isTapMove(20, 24)).toBe(false);
+  });
+
+  it("treats a quick longer move as a swipe with a cardinal direction", () => {
+    expect(isSwipe(80, 0, 180)).toBe(true);
+    expect(isSwipe(80, 0, SWIPE_MAX_MS + 1)).toBe(false);
+    expect(isSwipe(0, 0, 100)).toBe(false);
+    expect(swipeDirection(-40, 8)).toBe("left");
+    expect(swipeDirection(40, 8)).toBe("right");
+    expect(swipeDirection(4, -40)).toBe("up");
+    expect(swipeDirection(4, 40)).toBe("down");
   });
 });
