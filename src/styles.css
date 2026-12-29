@@ -162,6 +162,81 @@ h1 {
   transform: translateY(2px);
 }
 
+.screen[data-screen="tutorial"] {
+  background: rgba(26, 16, 32, 0.48);
+  padding: 0.75rem;
+}
+
+.tutorial-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  width: min(22rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 1rem 1.15rem 1.15rem;
+  border: 3px solid #fff6e8;
+  border-radius: 1.1rem;
+  background: #4a2428;
+  box-shadow: 0 8px 0 #1a1020;
+}
+
+.tutorial-card h1 {
+  font-size: clamp(1.55rem, 7vw, 2.3rem);
+}
+
+.tutorial-art {
+  width: min(13rem, 72vw);
+  height: 4.4rem;
+  flex: 0 0 auto;
+}
+
+.tutorial-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tutorial-card p {
+  margin: 0;
+  max-width: 22rem;
+  color: #f0d9b5;
+  font-size: clamp(0.95rem, 3.5vw, 1.08rem);
+  line-height: 1.35;
+}
+
+.tutorial-card .btn {
+  min-width: 10rem;
+  min-height: 3.25rem;
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .tutorial-card {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 0.45rem 1rem;
+    max-width: 36rem;
+    padding: 0.65rem 1rem 0.8rem;
+  }
+
+  .tutorial-card h1 {
+    flex: 1 1 100%;
+    font-size: 1.45rem;
+  }
+
+  .tutorial-art {
+    width: 7.5rem;
+    height: 3.1rem;
+  }
+
+  .tutorial-card p {
+    flex: 1 1 14rem;
+    text-align: left;
+    font-size: 0.95rem;
+  }
+}
+
 #debug {
   position: fixed;
   top: env(safe-area-inset-top, 0);

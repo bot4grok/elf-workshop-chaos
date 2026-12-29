@@ -14,6 +14,12 @@ describe("game flow", () => {
     expect(reduce("taskIntro", { type: "INTRO_DONE" })).toBe("playing");
   });
 
+  it("shows a first-time tutorial then starts play on Go", () => {
+    expect(
+      play("taskIntro", [{ type: "SHOW_TUTORIAL" }, { type: "TUTORIAL_DONE" }]),
+    ).toBe("playing");
+  });
+
   it("pauses and resumes a run in progress", () => {
     expect(play("playing", [{ type: "PAUSE" }])).toBe("paused");
     expect(play("playing", [{ type: "PAUSE" }, { type: "RESUME" }])).toBe("playing");
@@ -55,5 +61,7 @@ describe("game flow", () => {
     expect(reduce("result", { type: "RESUME" })).toBe("result");
     expect(reduce("gameOver", { type: "START" })).toBe("gameOver");
     expect(reduce("taskIntro", { type: "PAUSE" })).toBe("taskIntro");
+    expect(reduce("tutorial", { type: "PAUSE" })).toBe("tutorial");
+    expect(reduce("tutorial", { type: "INTRO_DONE" })).toBe("tutorial");
   });
 });

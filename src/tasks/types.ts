@@ -1,4 +1,5 @@
 import type { Camera, Scene } from "three";
+import type { TaskTutorial } from "../core/tutorials";
 import type { PointerInput } from "../input/pointer";
 
 export type SfxName = "ok" | "fail" | "drop" | "over";
@@ -31,4 +32,7 @@ export interface TaskContext {
   probe: PlayProbe;
 }
 
-export type TaskFactory = ((ctx: TaskContext) => TaskModule) & { id: string };
+export type TaskFactory = ((ctx: TaskContext) => TaskModule) & {
+  id: string;
+  tutorial: TaskTutorial;
+};

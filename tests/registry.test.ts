@@ -38,6 +38,13 @@ describe("task registry", () => {
     ]);
   });
 
+  it("requires each factory to carry its own tutorial", () => {
+    for (const factory of [...tasks, createStubTask]) {
+      expect(factory.tutorial.body("click")).toBeTruthy();
+      expect(factory.tutorial.illustration).toContain("<svg");
+    }
+  });
+
   it("lets a registered task be created without the shell knowing its type", () => {
     const scene = new Scene();
     const ctx = mockCtx(scene);

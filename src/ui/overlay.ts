@@ -1,5 +1,6 @@
 export type OverlayHandlers = {
   onStart: () => void;
+  onGo: () => void;
   onPause: () => void;
   onResume: () => void;
   onContinue: () => void;
@@ -13,6 +14,14 @@ export function createOverlay(root: HTMLElement, handlers: OverlayHandlers) {
       <p class="tagline">Christmas tasks, faster and faster, until the cocoa runs out.</p>
       <p class="high-score">Best <span data-highscore>0</span></p>
       <button class="btn" type="button" data-action="start">Start</button>
+    </section>
+    <section class="screen interactive" data-screen="tutorial">
+      <article class="tutorial-card">
+        <h1 data-tutorial-title>Wrap!</h1>
+        <div class="tutorial-art" data-tutorial-art></div>
+        <p data-tutorial-body></p>
+        <button class="btn" type="button" data-action="go">Go!</button>
+      </article>
     </section>
     <section class="screen" data-screen="intro">
       <p class="prompt" data-prompt>Go!</p>
@@ -41,6 +50,7 @@ export function createOverlay(root: HTMLElement, handlers: OverlayHandlers) {
 
   const screens = {
     title: root.querySelector('[data-screen="title"]') as HTMLElement,
+    tutorial: root.querySelector('[data-screen="tutorial"]') as HTMLElement,
     intro: root.querySelector('[data-screen="intro"]') as HTMLElement,
     paused: root.querySelector('[data-screen="paused"]') as HTMLElement,
     result: root.querySelector('[data-screen="result"]') as HTMLElement,
@@ -48,6 +58,9 @@ export function createOverlay(root: HTMLElement, handlers: OverlayHandlers) {
   };
   const hud = root.querySelector("[data-hud]") as HTMLElement;
   const controls = root.querySelector("[data-play-controls]") as HTMLElement;
+  const tutorialTitle = root.querySelector("[data-tutorial-title]") as HTMLElement;
+  const tutorialArt = root.querySelector("[data-tutorial-art]") as HTMLElement;
+  const tutorialBody = root.querySelector("[data-tutorial-body]") as HTMLElement;
   const highScoreEl = root.querySelector("[data-highscore]") as HTMLElement;
   const promptEl = root.querySelector("[data-prompt]") as HTMLElement;
   const livesEl = root.querySelector("[data-lives]") as HTMLElement;
@@ -64,6 +77,7 @@ export function createOverlay(root: HTMLElement, handlers: OverlayHandlers) {
   }
 
   root.querySelector('[data-action="start"]')!.addEventListener("click", handlers.onStart);
+  root.querySelector('[data-action="go"]')!.addEventListener("click", handlers.onGo);
   root.querySelector('[data-action="pause"]')!.addEventListener("click", handlers.onPause);
   root.querySelector('[data-action="resume"]')!.addEventListener("click", handlers.onResume);
   root.querySelector('[data-action="continue"]')!.addEventListener("click", handlers.onContinue);
@@ -74,6 +88,12 @@ export function createOverlay(root: HTMLElement, handlers: OverlayHandlers) {
     showTitle(highScore: number) {
       highScoreEl.textContent = String(highScore);
       show("title");
+    },
+    showTutorial(title: string, body: string, illustration: string) {
+      tutorialTitle.textContent = title;
+      tutorialBody.textContent = body;
+      tutorialArt.innerHTML = illustration;
+      show("tutorial");
     },
     showIntro(prompt: string) {
       promptEl.textContent = prompt;
