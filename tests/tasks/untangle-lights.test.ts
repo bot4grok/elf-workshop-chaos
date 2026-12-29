@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createRng } from "../../src/core/random";
 import { createUntangleLights } from "../../src/tasks/untangle-lights";
 import {
+  UNTANGLE_GLOW,
   UNTANGLE_LIMIT,
   UNTANGLE_N_BASE,
   UNTANGLE_N_MAX,
@@ -155,13 +156,8 @@ describe("untangle lights task", () => {
     task.dispose();
   });
 
-  it("clears when every bulb is dragged back to an uncrossed loop", () => {
-    const ctx = mockCtx(11);
-    const task = createUntangleLights(ctx);
-    task.reframe?.(390 / 844);
-    task.start(1);
-    expect(ctx.probe.untangleCross).toBeGreaterThan(0);
-    for (let n = 0; n < 12 && ctx.result === null; n++) {
+  function dragHome(task: ReturnType<typeof createUntangleLights>, ctx: ReturnType<typeof mockCtx>) {
+    for (let n = 0; n < 12 && ctx.probe.untangleCross > 0; n++) {
       const fromX = ctx.probe.untangleNx;
       const fromY = ctx.probe.untangleNy;
       const toX = ctx.probe.untangleTx;
@@ -172,10 +168,40 @@ describe("untangle lights task", () => {
         task.onPointer(pointer("move", fromX + (toX - fromX) * u, fromY + (toY - fromY) * u));
       }
       task.onPointer(pointer("up", toX, toY));
-      for (let i = 0; i < 8 && ctx.result === null; i++) task.update(1 / 30);
     }
+  }
+
+  it("clears only after a short solved hold, not on the last drag", () => {
+    const ctx = mockCtx(11);
+    const task = createUntangleLights(ctx);
+    task.reframe?.(390 / 844);
+    task.start(1);
+    expect(ctx.probe.untangleCross).toBeGreaterThan(0);
+    dragHome(task, ctx);
+    expect(ctx.probe.untangleCross).toBe(0);
+    expect(ctx.result).toBe(null);
+    const holdFrames = Math.floor(UNTANGLE_GLOW * 30) - 2;
+    for (let i = 0; i < holdFrames && ctx.result === null; i++) task.update(1 / 30);
+    expect(ctx.result).toBe(null);
+    for (let i = 0; i < 12 && ctx.result === null; i++) task.update(1 / 30);
     expect(ctx.result).toBe("Untangled!");
     expect(ctx.reason).toBe("You untangled all 5 lights.");
+    task.dispose();
+  });
+
+  it("does not time out during the solved hold", () => {
+    const ctx = mockCtx(8);
+    const task = createUntangleLights(ctx);
+    task.reframe?.(390 / 844);
+    task.start(1);
+    for (let i = 0; i < Math.floor(UNTANGLE_LIMIT * 30) - 8; i++) task.update(1 / 30);
+    expect(ctx.result).toBe(null);
+    dragHome(task, ctx);
+    expect(ctx.result).toBe(null);
+    for (let i = 0; i < Math.ceil(UNTANGLE_GLOW * 30) + 4 && ctx.result === null; i++) {
+      task.update(1 / 30);
+    }
+    expect(ctx.result).toBe("Untangled!");
     task.dispose();
   });
 });

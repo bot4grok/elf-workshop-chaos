@@ -7,9 +7,11 @@ import {
   caughtMoving,
   elfSpeed,
   hideFailReason,
+  hideLayout,
   hideTimedOut,
   hideTimeLimit,
   hideWinReason,
+  jarOnSneakPath,
   holdOnElf,
   nextSantaPhase,
   reachedJar,
@@ -157,14 +159,25 @@ describe("hide elf rules", () => {
     expect(caughtMoving(true, false)).toBe(true);
     expect(caughtMoving(true, true)).toBe(false);
     expect(caughtMoving(false, false)).toBe(false);
-    expect(reachedJar(1.0, 1.18)).toBe(true);
-    expect(reachedJar(0.7, 1.18)).toBe(false);
+    expect(jarOnSneakPath(-1.2, 0.4, 1.1)).toBe(true);
+    expect(jarOnSneakPath(-1.2, 1.2, 0.4)).toBe(false);
+    expect(reachedJar(0.3, 0.4)).toBe(true);
+    expect(reachedJar(0.0, 0.4)).toBe(false);
     expect(hideTimedOut(22, 22)).toBe(true);
     expect(nextSantaPhase("away")).toBe("warn");
     expect(nextSantaPhase("warn")).toBe("look");
     expect(nextSantaPhase("look")).toBe("away");
     expect(holdOnElf(0, 0, 0, 0)).toBe(true);
     expect(holdOnElf(2, 2, 0, 0)).toBe(false);
+  });
+
+  it("puts the jar on the sneak path before Santa every run", () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const layout = hideLayout(createRng(seed));
+      expect(jarOnSneakPath(layout.elfX, layout.jarX, layout.santaX)).toBe(true);
+      expect(layout.elfX).toBeLessThan(layout.jarX);
+      expect(layout.jarX).toBeLessThan(layout.santaX);
+    }
   });
 
   it("reports why a sneak passed or failed", () => {
@@ -197,7 +210,11 @@ describe("hide elf task", () => {
 
   it("clears when the elf is frozen on looks and walks to the jar", () => {
     const ctx = mockCtx(11);
+    const layout = hideLayout(createRng(11));
     const { task, t } = play(ctx, true, 24);
+    expect(ctx.probe.hideJarX).toBeCloseTo(layout.jarX);
+    expect(ctx.probe.hideJarX).toBeGreaterThan(layout.elfX);
+    expect(ctx.probe.hideJarX).toBeLessThan(layout.santaX);
     expect(ctx.result).toBe("Hidden!");
     expect(ctx.reason).toBe("The elf reached the cookie jar.");
     expect(t).toBeGreaterThanOrEqual(12);

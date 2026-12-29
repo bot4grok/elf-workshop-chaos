@@ -22,6 +22,7 @@ import {
   caughtMoving,
   elfSpeed,
   hideFailReason,
+  hideLayout,
   hideTimedOut,
   hideTimeLimit,
   hideWinReason,
@@ -39,8 +40,8 @@ const ELF_Y = 0.02;
 const ELF_Z = STAGE_Z + 0.18;
 const SANTA_Y = 0.42;
 const SANTA_Z = STAGE_Z - 0.55;
-const AWAY_YAW = 1.18;
-const LOOK_YAW = -0.32;
+const AWAY_YAW = 0.95;
+const LOOK_YAW = -0.95;
 const FAIL_MS = 0.72;
 const SUIT = 0xb13228;
 const SKIN = 0xf3d7ae;
@@ -310,9 +311,10 @@ export const createHideElf: TaskFactory = (ctx) => {
       difficulty = level;
       limit = hideTimeLimit(level);
       speed = elfSpeed(level);
-      elfX = ctx.rng.float(-1.25, -1.05);
-      jarX = ctx.rng.float(1.12, 1.28);
-      santaX = ctx.rng.float(0.12, 0.52);
+      const layout = hideLayout(ctx.rng);
+      elfX = layout.elfX;
+      jarX = layout.jarX;
+      santaX = layout.santaX;
       jarHomeX = jarX;
       jarHomeY = 0.32;
       setPhase("away");
@@ -406,5 +408,5 @@ createHideElf.tutorial = {
   body() {
     return "Hold on the elf while Santa looks; release when he turns away so the elf can sneak to the cookie jar.";
   },
-  illustration: `<svg viewBox="0 0 160 72" aria-hidden="true"><circle cx="38" cy="28" r="10" fill="#1f6b3a"/><polygon points="30,18 38,6 46,18" fill="#b13228"/><rect x="118" y="34" width="18" height="22" rx="6" fill="#c36b2a"/><rect x="116" y="30" width="22" height="6" fill="#7a3b32"/><circle cx="108" cy="26" r="12" fill="#b13228"/><circle cx="108" cy="24" r="6" fill="#f3d7ae"/><path d="M28 48h24M96 20l-18-8" stroke="#fff6e8" stroke-width="3" stroke-linecap="round"/></svg>`,
+  illustration: `<svg viewBox="0 0 160 72" aria-hidden="true"><circle cx="28" cy="40" r="10" fill="#1f6b3a"/><polygon points="20,30 28,18 36,30" fill="#b13228"/><rect x="68" y="34" width="16" height="20" rx="6" fill="#c36b2a"/><rect x="66" y="30" width="20" height="6" fill="#7a3b32"/><circle cx="128" cy="28" r="12" fill="#b13228"/><circle cx="124" cy="26" r="6" fill="#f3d7ae"/><path d="M18 56h20M112 22l-16 6" stroke="#fff6e8" stroke-width="3" stroke-linecap="round"/></svg>`,
 };

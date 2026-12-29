@@ -26,6 +26,7 @@ import {
 import { aimCamera } from "../../render/aim";
 import type { TaskFactory } from "../types";
 import {
+  UNTANGLE_GLOW,
   UNTANGLE_N_MAX,
   UNTANGLE_PICK_R,
   bulbCount,
@@ -46,7 +47,7 @@ import {
 const STAGE_Z = 4.5;
 const WIRE_W = 0.045;
 const WIRE_Z = STAGE_Z + 0.03;
-const GLOW_MS = 0.42;
+const GLOW_MS = UNTANGLE_GLOW;
 const FAIL_MS = 0.72;
 const BOARD = 0x3a2418;
 const BOARD_DARK = 0x2a1810;
@@ -363,7 +364,6 @@ export const createUntangleLights: TaskFactory = (ctx) => {
     writeBulbs();
     writeWires();
     probe();
-    if (lightsClear(lastCross)) beginGlow();
   }
 
   return {
@@ -421,7 +421,8 @@ export const createUntangleLights: TaskFactory = (ctx) => {
       elapsed += dt;
       if (elapsed >= limit) {
         lastCross = countCrossings(pts);
-        beginFail();
+        if (lightsClear(lastCross)) beginGlow();
+        else beginFail();
         return;
       }
       probe();

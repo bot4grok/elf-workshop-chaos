@@ -1,7 +1,7 @@
 import type { Rng } from "../../core/random";
 
 export const HIDE_LIMIT = 22;
-export const HIDE_SPEED_BASE = 0.24;
+export const HIDE_SPEED_BASE = 0.2;
 export const HIDE_SPEED_RAMP = 0.028;
 export const HIDE_AWAY_BASE = 2.05;
 export const HIDE_AWAY_RAMP = 0.22;
@@ -65,6 +65,17 @@ export function nextSantaPhase(phase: SantaPhase): SantaPhase {
 
 export function santaLooking(phase: SantaPhase): boolean {
   return phase === "look";
+}
+
+export function hideLayout(rng: Rng): { elfX: number; jarX: number; santaX: number } {
+  const elfX = rng.float(-1.38, -1.16);
+  const jarX = rng.float(0.32, 0.55);
+  const santaX = rng.float(1.08, 1.3);
+  return { elfX, jarX, santaX };
+}
+
+export function jarOnSneakPath(elfStart: number, jarX: number, santaX: number): boolean {
+  return elfStart < jarX && jarX < santaX;
 }
 
 export function reachedJar(elfX: number, jarX: number): boolean {

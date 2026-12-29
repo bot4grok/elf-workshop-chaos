@@ -1,6 +1,7 @@
 import type { Rng } from "../../core/random";
 
 export const UNTANGLE_LIMIT = 20;
+export const UNTANGLE_GLOW = 0.7;
 export const UNTANGLE_N_BASE = 5;
 export const UNTANGLE_N_MID = 6;
 export const UNTANGLE_N_MAX = 7;
