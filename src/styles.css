@@ -131,8 +131,7 @@ h1 {
 }
 
 .high-score,
-.prompt,
-.result-title {
+.prompt {
   margin: 0;
 }
 
@@ -209,6 +208,58 @@ h1 {
 .tutorial-card .btn {
   min-width: 10rem;
   min-height: 3.25rem;
+}
+
+.screen[data-screen="result"],
+.screen[data-screen="gameover"] {
+  background: rgba(26, 16, 32, 0.48);
+  padding: 0.75rem;
+}
+
+.result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  width: min(22rem, 100%);
+  padding: 1.15rem 1.2rem 1.25rem;
+  border: 3px solid #fff6e8;
+  border-radius: 1.1rem;
+  background: #4a2428;
+  box-shadow: 0 8px 0 #1a1020;
+}
+
+.result-card h1 {
+  font-size: clamp(1.7rem, 8vw, 2.6rem);
+}
+
+.result-card p {
+  margin: 0;
+  max-width: 22rem;
+  color: #f0d9b5;
+  font-size: clamp(0.98rem, 3.6vw, 1.1rem);
+  line-height: 1.35;
+}
+
+.result-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem 0.9rem;
+  margin: 0.15rem 0 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #fff6e8;
+}
+
+.result-hint {
+  color: #f4c96a;
+  font-weight: 700;
+}
+
+.result-tap {
+  font-size: 0.9rem;
+  opacity: 0.75;
 }
 
 @media (orientation: landscape) and (max-height: 480px) {

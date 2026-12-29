@@ -10,12 +10,14 @@ import { aimCamera } from "../../render/aim";
 import type { TaskFactory } from "../types";
 import {
   WRAP_HEX,
-  WRAP_NEEDED,
   WRAP_START_X,
   beltSpeed,
   nextColor,
   presentFellOff,
+  wrapFailReason,
+  wrapNeeded,
   wrapTap,
+  wrapWinReason,
   type WrapColor,
 } from "./rules";
 
@@ -52,11 +54,13 @@ export const createWrapIt: TaskFactory = (ctx) => {
   group.add(box);
 
   let speed = beltSpeed(1);
+  let needed = wrapNeeded(1);
   let color: WrapColor = "red";
   let wrapped = 0;
   let spawnIndex = 0;
   let reported = false;
   let buttons: HTMLButtonElement[] = [];
+  let failKind: "fell" | "color" = "fell";
 
   function setColor(next: WrapColor) {
     color = next;
@@ -74,20 +78,21 @@ export const createWrapIt: TaskFactory = (ctx) => {
     if (reported) return;
     reported = true;
     ctx.playSfx(ok ? "ok" : "fail");
-    if (ok) ctx.succeed();
-    else ctx.fail();
+    if (ok) ctx.succeed("Wrapped!", wrapWinReason(needed));
+    else ctx.fail("Missed!", wrapFailReason(wrapped, needed, failKind));
   }
 
   function tap(tapped: WrapColor) {
     if (reported) return;
     const result = wrapTap(color, tapped);
     if (result === "fail") {
+      failKind = "color";
       finish(false);
       return;
     }
     ctx.playSfx("drop");
     wrapped += 1;
-    if (wrapped >= WRAP_NEEDED) finish(true);
+    if (wrapped >= needed) finish(true);
     else spawn();
   }
 
@@ -120,8 +125,10 @@ export const createWrapIt: TaskFactory = (ctx) => {
     start(level: number) {
       reported = false;
       speed = beltSpeed(level);
+      needed = wrapNeeded(level);
       wrapped = 0;
       spawnIndex = 0;
+      failKind = "fell";
       ctx.probe.taskId = createWrapIt.id;
       spawn();
       ctx.scene.add(group);
@@ -130,7 +137,10 @@ export const createWrapIt: TaskFactory = (ctx) => {
     update(dt: number) {
       if (reported) return;
       box.position.x += speed * dt;
-      if (presentFellOff(box.position.x)) finish(false);
+      if (presentFellOff(box.position.x)) {
+        failKind = "fell";
+        finish(false);
+      }
     },
     onPointer() {},
     reframe(aspect: number) {
@@ -155,7 +165,7 @@ createWrapIt.id = "wrap-it";
 createWrapIt.tutorial = {
   body(verb) {
     const act = verb === "tap" ? "Tap" : "Click";
-    return `${act} the ribbon that matches the present. Match three before one slides off the belt.`;
+    return `${act} the ribbon that matches the present. Match ${wrapNeeded(1)} before one slides off the belt.`;
   },
   illustration: `<svg viewBox="0 0 160 72" aria-hidden="true"><rect x="8" y="22" width="34" height="26" rx="2" fill="#b13228"/><rect x="8" y="32" width="34" height="6" fill="#d4a017"/><rect x="21" y="22" width="7" height="26" fill="#d4a017"/><circle cx="70" cy="36" r="12" fill="#b13228" stroke="#fff6e8" stroke-width="2"/><circle cx="102" cy="36" r="12" fill="#1f6b3a" stroke="#fff6e8" stroke-width="2"/><circle cx="134" cy="36" r="12" fill="#d4a017" stroke="#fff6e8" stroke-width="2"/><path d="M78 50c4 8 10 12 14 8" fill="none" stroke="#fff6e8" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="48" r="3.5" fill="#fff6e8"/></svg>`,
 };

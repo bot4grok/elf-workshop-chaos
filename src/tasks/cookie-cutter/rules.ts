@@ -1,7 +1,9 @@
 export const CUT_THRESHOLD = 0.7;
 export const CUT_RADIUS = 0.28;
+export const COOKIE_SHAPE_COUNT = 2;
 
 export type Point = { x: number; y: number };
+export type CookieShape = "star" | "tree";
 
 export function dist(a: Point, b: Point): number {
   const dx = a.x - b.x;
@@ -86,4 +88,31 @@ export function cutPasses(coverage: number, threshold = CUT_THRESHOLD): boolean 
 
 export function cutThreshold(difficulty: number): number {
   return Math.min(0.88, CUT_THRESHOLD + (difficulty - 1) * 0.05);
+}
+
+export function cookieShapeCount(difficulty: number): number {
+  void difficulty;
+  return COOKIE_SHAPE_COUNT;
+}
+
+export function cookieShapeAt(index: number): CookieShape {
+  return index % 2 === 0 ? "star" : "tree";
+}
+
+export function cookiePathFor(shape: CookieShape): Point[] {
+  return shape === "tree" ? treePath(0, 0) : starPath(0, 0);
+}
+
+export function cookieWinReason(cut: CookieShape[]): string {
+  if (cut.length === 1) return `You cut the ${cut[0]}.`;
+  if (cut.length === 2) return `You cut the ${cut[0]} and the ${cut[1]}.`;
+  return `You cut all ${cut.length} outlines.`;
+}
+
+export function cookieFailReason(cut: CookieShape[], failed: CookieShape): string {
+  if (cut.length === 0) return `Your cut strayed too far from the ${failed}.`;
+  if (cut.length === 1) {
+    return `You cut the ${cut[0]}, then your cut strayed too far from the ${failed}.`;
+  }
+  return `You cut ${cut.length} outlines, then your cut strayed too far from the ${failed}.`;
 }
